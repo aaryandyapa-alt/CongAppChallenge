@@ -1,0 +1,888 @@
+{
+  "test-1": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "groceries",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 1
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 25,
+      "peak_time": 12,
+      "burst_frac": 0.5
+    },
+    "operating_hours": {
+      "open": 10.5,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 1
+    },
+    "simulation_settings": {
+      "num_replications": 100,
+      "random_seed": 42
+    }
+  },
+  "test-2": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Intake",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 1
+        }
+      },
+      {
+        "id": 1,
+        "label": "Groceries",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "exponential",
+          "mean": 3,
+          "stddev": 1
+        }
+      },
+      {
+        "id": 2,
+        "label": "Checkout",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "exponential",
+          "mean": 3,
+          "stddev": 1
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 25,
+      "peak_time": 11.5,
+      "burst_frac": 0.5
+    },
+    "operating_hours": {
+      "open": 10,
+      "close": 16
+    },
+    "constraints": {
+      "max_total_workers": 6
+    },
+    "simulation_settings": {
+      "num_replications": 100,
+      "random_seed": 42
+    }
+  },
+  "medium": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Check-in",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 1.2000000000000002
+        }
+      },
+      {
+        "id": 1,
+        "label": "Intake",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 6,
+          "stddev": 2.4000000000000004
+        }
+      },
+      {
+        "id": 2,
+        "label": "Self-serve shelves",
+        "workers": 0,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 8,
+          "stddev": 3.2
+        }
+      },
+      {
+        "id": 3,
+        "label": "Produce",
+        "workers": 4,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 7,
+          "stddev": 2.8000000000000003
+        }
+      },
+      {
+        "id": 4,
+        "label": "Dairy",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      },
+      {
+        "id": 5,
+        "label": "Checkout",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 5,
+          "stddev": 2
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 25,
+      "peak_time": 12,
+      "burst_frac": 0.5
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 17
+    },
+    "constraints": {
+      "max_total_workers": 15
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  },
+  "large": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Greeting",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 2,
+          "stddev": 0.8
+        }
+      },
+      {
+        "id": 1,
+        "label": "Check-in",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      },
+      {
+        "id": 2,
+        "label": "Intake",
+        "workers": 4,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 6,
+          "stddev": 2.4000000000000004
+        }
+      },
+      {
+        "id": 3,
+        "label": "Self-serve shelves",
+        "workers": 0,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 10,
+          "stddev": 4
+        }
+      },
+      {
+        "id": 4,
+        "label": "Produce",
+        "workers": 4,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 5,
+          "stddev": 2
+        }
+      },
+      {
+        "id": 5,
+        "label": "Dairy",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      },
+      {
+        "id": 6,
+        "label": "Bread",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 1.2000000000000002
+        }
+      },
+      {
+        "id": 7,
+        "label": "Hygiene items",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      },
+      {
+        "id": 8,
+        "label": "Packing",
+        "workers": 4,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 5,
+          "stddev": 2
+        }
+      },
+      {
+        "id": 9,
+        "label": "Checkout",
+        "workers": 4,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 35,
+      "peak_time": 13,
+      "burst_frac": 0.6
+    },
+    "operating_hours": {
+      "open": 8,
+      "close": 18
+    },
+    "constraints": {
+      "max_total_workers": 30
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  },
+  "one-station": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Desk",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 5,
+          "stddev": 2
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "consistent",
+      "avg_arrivals_per_hour": 20
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 2
+    },
+    "simulation_settings": {
+      "num_replications": 20,
+      "random_seed": 42
+    }
+  },
+  "all-customer-led": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Shelves",
+        "workers": 0,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 6,
+          "stddev": 2.4000000000000004
+        }
+      },
+      {
+        "id": 1,
+        "label": "Bags",
+        "workers": 0,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 2,
+          "stddev": 0.8
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "consistent",
+      "avg_arrivals_per_hour": 20
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 0
+    },
+    "simulation_settings": {
+      "num_replications": 20,
+      "random_seed": 42
+    }
+  },
+  "led-first-and-last": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Shelves",
+        "workers": 0,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 6,
+          "stddev": 2.4000000000000004
+        }
+      },
+      {
+        "id": 1,
+        "label": "Checkout",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 1.2000000000000002
+        }
+      },
+      {
+        "id": 2,
+        "label": "Bags",
+        "workers": 0,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 2,
+          "stddev": 0.8
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "consistent",
+      "avg_arrivals_per_hour": 20
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 2
+    },
+    "simulation_settings": {
+      "num_replications": 20,
+      "random_seed": 42
+    }
+  },
+  "exponential-mix": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "A",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "exponential",
+          "mean": 2
+        }
+      },
+      {
+        "id": 1,
+        "label": "B",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 5,
+          "stddev": 0
+        }
+      },
+      {
+        "id": 2,
+        "label": "C",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "exponential",
+          "mean": 3
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "consistent",
+      "avg_arrivals_per_hour": 20
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 4
+    },
+    "simulation_settings": {
+      "num_replications": 20,
+      "random_seed": 42
+    }
+  },
+  "shuffled-ids": {
+    "stations": [
+      {
+        "id": 2,
+        "label": "Third",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 2,
+          "stddev": 0.8
+        }
+      },
+      {
+        "id": 0,
+        "label": "First",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      },
+      {
+        "id": 1,
+        "label": "Second",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 1.2000000000000002
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "consistent",
+      "avg_arrivals_per_hour": 20
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 4
+    },
+    "simulation_settings": {
+      "num_replications": 20,
+      "random_seed": 42
+    }
+  },
+  "busy-bursty": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Intake",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      },
+      {
+        "id": 1,
+        "label": "Pantry",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 6,
+          "stddev": 2.4000000000000004
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 28,
+      "peak_time": 11,
+      "burst_frac": 0.8
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 3
+    },
+    "simulation_settings": {
+      "num_replications": 20,
+      "random_seed": 42
+    }
+  },
+  "example: Saturday pantry": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Check-in",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 2,
+          "stddev": 0.3
+        }
+      },
+      {
+        "id": 1,
+        "label": "Groceries",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 5,
+          "stddev": 2
+        }
+      },
+      {
+        "id": 2,
+        "label": "Produce",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 20,
+      "peak_time": 10.5,
+      "burst_frac": 0.5
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 5
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  },
+  "example: Tuesday mobile pantry": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Registration",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 1.5,
+          "stddev": 0.22499999999999998
+        }
+      },
+      {
+        "id": 1,
+        "label": "Box pickup",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3.2,
+          "stddev": 1.2800000000000002
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "consistent",
+      "avg_arrivals_per_hour": 34
+    },
+    "operating_hours": {
+      "open": 15,
+      "close": 18
+    },
+    "constraints": {
+      "max_total_workers": 5
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  },
+  "example: Free clinic evening hours": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Front desk",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.5
+        }
+      },
+      {
+        "id": 1,
+        "label": "Triage",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 8,
+          "stddev": 3
+        }
+      },
+      {
+        "id": 2,
+        "label": "Doctor visit",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 15,
+          "stddev": 6
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "consistent",
+      "avg_arrivals_per_hour": 7
+    },
+    "operating_hours": {
+      "open": 17,
+      "close": 21
+    },
+    "constraints": {
+      "max_total_workers": 5
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  },
+  "example: Senior box day": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Sign-in",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 2,
+          "stddev": 0.3
+        }
+      },
+      {
+        "id": 1,
+        "label": "Box pickup",
+        "workers": 3,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 0.44999999999999996
+        }
+      },
+      {
+        "id": 2,
+        "label": "Carry-out help",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 6,
+          "stddev": 4.800000000000001
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 20,
+      "peak_time": 10,
+      "burst_frac": 0.25
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 12
+    },
+    "constraints": {
+      "max_total_workers": 5
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  },
+  "example: Back-to-school drive": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Check-in",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 0.44999999999999996
+        }
+      },
+      {
+        "id": 1,
+        "label": "Backpacks",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 4,
+          "stddev": 1.6
+        }
+      },
+      {
+        "id": 2,
+        "label": "School supplies",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 5,
+          "stddev": 2
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 18,
+      "peak_time": 14,
+      "burst_frac": 0.5
+    },
+    "operating_hours": {
+      "open": 12,
+      "close": 17
+    },
+    "constraints": {
+      "max_total_workers": 5
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  },
+  "example: Thanksgiving turkey giveaway": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Registration",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 2,
+          "stddev": 0.3
+        }
+      },
+      {
+        "id": 1,
+        "label": "Turkey pickup",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 3,
+          "stddev": 1.2000000000000002
+        }
+      },
+      {
+        "id": 2,
+        "label": "Sides table",
+        "workers": 1,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 2.5,
+          "stddev": 1
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "bursty",
+      "avg_arrivals_per_hour": 30,
+      "peak_time": 11,
+      "burst_frac": 0.5
+    },
+    "operating_hours": {
+      "open": 9,
+      "close": 13
+    },
+    "constraints": {
+      "max_total_workers": 5
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  },
+  "example: Wednesday produce market": {
+    "stations": [
+      {
+        "id": 0,
+        "label": "Welcome table",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 1.5,
+          "stddev": 0.22499999999999998
+        }
+      },
+      {
+        "id": 1,
+        "label": "Produce stand",
+        "workers": 2,
+        "service_time_minutes": {
+          "distribution": "lognormal",
+          "mean": 5,
+          "stddev": 4
+        }
+      }
+    ],
+    "routing": "linear",
+    "arrival_pattern": {
+      "type": "consistent",
+      "avg_arrivals_per_hour": 25
+    },
+    "operating_hours": {
+      "open": 15,
+      "close": 18
+    },
+    "constraints": {
+      "max_total_workers": 4
+    },
+    "simulation_settings": {
+      "num_replications": 50,
+      "random_seed": 42
+    }
+  }
+}

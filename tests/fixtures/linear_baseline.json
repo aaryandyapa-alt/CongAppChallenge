@@ -1,0 +1,3472 @@
+{
+  "days": {
+    "test-1": {
+      "37": {
+        "customers": 67,
+        "sha256": "a843e539fdb3237e5c7887586639075ead97914d3d36b4b158d40008c62bd69f"
+      },
+      "42": {
+        "customers": 65,
+        "sha256": "c73d2ac4b4d859767f9a7f75c7c78ea8952a65de50accf7769da2f502e8f6f26"
+      },
+      "43": {
+        "customers": 54,
+        "sha256": "d4dc4beb4b2482fbdd0857e795e252533bee5e4d4fafbaa6ab83a376823c1e0c"
+      },
+      "44": {
+        "customers": 65,
+        "sha256": "7ff72c1cde4f0bb1804459ad51e7f7c3c76efff4eaa7a4c3fe725455fe43ad61"
+      },
+      "45": {
+        "customers": 75,
+        "sha256": "592f3c4134157e0c077b968198dc3d8e5f459e5ef02897c74a9115d64fd889bd"
+      },
+      "46": {
+        "customers": 54,
+        "sha256": "cb8aa94f1f81fe7189c10d9d7d35f360b7fe740798370aa715395cdc1839485f"
+      },
+      "47": {
+        "customers": 67,
+        "sha256": "45979f1d4be4c411c90233e6abae223f0cdf74beb0688640dcdeebc949a6cf0e"
+      },
+      "48": {
+        "customers": 59,
+        "sha256": "825a0fa303b038dd2fc19cd4d17352168e30917d9c5ba8814a4bb3668093b778"
+      },
+      "49": {
+        "customers": 51,
+        "sha256": "f3483e8b9196cce6660f8d9dedeaee76bb7eed95621f7cd58d25bd12ec14e04a"
+      },
+      "50": {
+        "customers": 71,
+        "sha256": "df4bb5ec7a9b1cce2a85e3cc7b884a8671c1ddd623371592283b38ba30d2aa7f"
+      },
+      "51": {
+        "customers": 66,
+        "sha256": "729339d76a69813da58b858c58bcf774cf012ab0f6ae880b7dd290fc38cf07f3"
+      },
+      "52": {
+        "customers": 65,
+        "sha256": "7b8bb673f213ca1c341ed65a8bf8071cad3cbcd85ad428b0a9cee72452219f78"
+      },
+      "53": {
+        "customers": 67,
+        "sha256": "1078f545f1d5700c028a3a9687a46e1b1d7aef7366f960e0f4a149aac3822b8f"
+      },
+      "1042": {
+        "customers": 57,
+        "sha256": "4d49d2e490f2a6c712d41788640eb4a74b42112ed167734f1fe96f315da61eb3"
+      },
+      "31379": {
+        "customers": 74,
+        "sha256": "5750632143d631c4c622e3817f6981c335a94db6534d8fae2c08bbda481289b3"
+      }
+    },
+    "test-2": {
+      "37": {
+        "customers": 150,
+        "sha256": "167848a1f52ccaeca296388e9ff0fc68784ddc52c9abd0acdeeb81d5ad03c414"
+      },
+      "42": {
+        "customers": 160,
+        "sha256": "3741fab3dc23d49a89a3ebaca593f00f398c0a52bf9bda1c21f8903165173eaa"
+      },
+      "43": {
+        "customers": 120,
+        "sha256": "65ab74bf5aafa57ee26107994e6ff32ee80f9cfa4c45b1d3c63cf52591a31eca"
+      },
+      "44": {
+        "customers": 145,
+        "sha256": "559fb8431df08df43620d7c81454cbb7c5badbe6e11b88deb3069a59d0ddf407"
+      },
+      "45": {
+        "customers": 159,
+        "sha256": "815b02e5a1ba01fd6422dca279eabc9f5c1cfae26d3ca8507bc69f6f282c9232"
+      },
+      "46": {
+        "customers": 128,
+        "sha256": "128b201b88a529167f1111db1fcab2a1212b3d2c4714ce8f22b27b044b2f4b92"
+      },
+      "47": {
+        "customers": 162,
+        "sha256": "1455e56fbc0c2d0a1ba26d7fdb97ce91d55f002d43d5268cf9c591cc4a99bcaa"
+      },
+      "48": {
+        "customers": 148,
+        "sha256": "d27229c9ca80a7b0c3c1d34d547b75d3615808813d87ea0dc3920060286828ae"
+      },
+      "49": {
+        "customers": 143,
+        "sha256": "c2e52224ca2b2f06182e50f2ae856fd270efb120ded309dc992d94c1b3b937ba"
+      },
+      "50": {
+        "customers": 161,
+        "sha256": "8304f2cccaa8ed6291f5c3b5d6195ce5c6000f1c6d7f672d226ed267465ce50e"
+      },
+      "51": {
+        "customers": 171,
+        "sha256": "26c35e1a822eb0de307828d2ca8cdc1812eccc44327785e31320b02c0c932ae9"
+      },
+      "52": {
+        "customers": 155,
+        "sha256": "e282e753cf755ff2d6cef670f2abdca71995a7babc615f00d3478e13848a896a"
+      },
+      "53": {
+        "customers": 155,
+        "sha256": "802b466ce0cc57f6940115342efab1208dba2cdad2904830e75208655595d2fc"
+      },
+      "1042": {
+        "customers": 135,
+        "sha256": "c8eb1e033490992dd708454c5df6bd8e818bad7de17a6fe028d7c114085e2eac"
+      },
+      "31379": {
+        "customers": 172,
+        "sha256": "8753598998797bc028fee28ad30a3d6927b059e033282b516f74c787c6a16c06"
+      }
+    },
+    "medium": {
+      "37": {
+        "customers": 182,
+        "sha256": "66aa96a764c952ce3e307441fa3123e3756cf5f58e5a9d4586bd82fb2ed27ae7"
+      },
+      "42": {
+        "customers": 203,
+        "sha256": "81f4c0d83fc8181b86b9d786945a43f2b424e813982cbb7f2f396be04332f49d"
+      },
+      "43": {
+        "customers": 167,
+        "sha256": "07b956c62771c1a4477cc1904184fc2da883a808cbe0acf451df5fc2836a1087"
+      },
+      "44": {
+        "customers": 202,
+        "sha256": "64ec848f7827c2e01ecad0c93a2e5aeca63e4a75ad151f5cb9fd8ebba83f6b18"
+      },
+      "45": {
+        "customers": 214,
+        "sha256": "e886babb9cd604fddc47b19ce1ce686fafcfe2372e349d4bcfd55d0a51496c5b"
+      },
+      "46": {
+        "customers": 185,
+        "sha256": "37f75b9143fb0c78c6038762ebbb4b268b0885853ab83761a0df5f71a4d03678"
+      },
+      "47": {
+        "customers": 230,
+        "sha256": "2e1277e8f51bb472f4d5e9fe279ca1e2ddd1edc09d9a4ed535edc9c58691fe28"
+      },
+      "48": {
+        "customers": 205,
+        "sha256": "7c81646d52c1ef06869b6b92b82c96aa9cd3c6a4dd558ccaefaa8c6d2de82e33"
+      },
+      "49": {
+        "customers": 190,
+        "sha256": "3b4442eb9fc634a28323372a0cad50e4a670d612546b7edb2191b0c8839c0e33"
+      },
+      "50": {
+        "customers": 215,
+        "sha256": "2ff16ca9a58dd822817b72a0b308c6461564e08f9193529b4473eb4d159f8891"
+      },
+      "51": {
+        "customers": 218,
+        "sha256": "9f5945f3ada6227a859be097cdf2cd09f6f69832f03ff1eaf6bd6cfe849a2b9c"
+      },
+      "52": {
+        "customers": 217,
+        "sha256": "13e3f6d95a47e2b232bea4fa149c264b042a5ba675724d2689c6e7767e6fdecb"
+      },
+      "53": {
+        "customers": 190,
+        "sha256": "0e6fd311018a6e71f69b5920f9394ea3e23b1664440a38791994ad15b78ddf3c"
+      },
+      "1042": {
+        "customers": 198,
+        "sha256": "4cbd070082e6893ab750c43c945d0df0f2b5b57a5de62f39f16bfdbeaf06bba4"
+      },
+      "31379": {
+        "customers": 213,
+        "sha256": "fe5fce831179b7d7d52d0ae7f2a9ac26905ccbf58ca079c01cc7f47b55ec587c"
+      }
+    },
+    "large": {
+      "37": {
+        "customers": 341,
+        "sha256": "24a20f6227baf770c95e12dd3c9aa6c5f95c832557aa2e2fd6ff2110b34aea01"
+      },
+      "42": {
+        "customers": 335,
+        "sha256": "92e31202049f8949e9c3ab2651a334cfad3742dc8e95587f522f09298abff42d"
+      },
+      "43": {
+        "customers": 333,
+        "sha256": "abeeabb574cbd0b1fb30e3d583d8a9f939219b9a409c028aafcea7bd586fb2a5"
+      },
+      "44": {
+        "customers": 359,
+        "sha256": "ac68b8778dea707325b51c51b298aaaeb0f87418cc31c61b436bede63ca7d44f"
+      },
+      "45": {
+        "customers": 359,
+        "sha256": "acb0011d9c08b5559e227bc43abae03bfbd1f1a0bf664a14bdd96ea60662799c"
+      },
+      "46": {
+        "customers": 346,
+        "sha256": "39e466b2247d68645efb38f3e8dec4f04033d97462d0e97aac11c3578a7af4fb"
+      },
+      "47": {
+        "customers": 382,
+        "sha256": "47659f28634343192df842faf220bfc6a8622ac62a1b421bbfc850536518c417"
+      },
+      "48": {
+        "customers": 377,
+        "sha256": "4f9b09bdf1ba34a08ea88b778e89e7076312e5697fc3edab2e35c05683f57a9e"
+      },
+      "49": {
+        "customers": 347,
+        "sha256": "706d923c6bbee778d739689dd67b88957a00cb1572b42bf4231388225b4154ab"
+      },
+      "50": {
+        "customers": 341,
+        "sha256": "a0501575194c803991ae86433de17b2828c10047b541961f617449cee86c458e"
+      },
+      "51": {
+        "customers": 362,
+        "sha256": "1c01acbaf401fc8b72ae801011da85850d8d74d92b45ff6d9186ac3d2e4a9831"
+      },
+      "52": {
+        "customers": 355,
+        "sha256": "b90ed5ae974c5c270f793524bb9b2514b7a28cb6ae3344befb70bceb5c4da8fd"
+      },
+      "53": {
+        "customers": 343,
+        "sha256": "01d8b7a28cf6b21f3793689ba4ef25b74465211e6aaada74bb3692f2d67cacb7"
+      },
+      "1042": {
+        "customers": 339,
+        "sha256": "7c7cb16bd5c0ed959fe3901c9be6b2345b4eb70a943de5e4ee49c5b0c5fcb37e"
+      },
+      "31379": {
+        "customers": 385,
+        "sha256": "d601b0857d9bd040c12586e1b2d921edae5570ade923f42ae2f4391f84e12d53"
+      }
+    },
+    "one-station": {
+      "37": {
+        "customers": 70,
+        "sha256": "b0d9e06ac550ec6b29a498ebedc49bc2268775117102cb782f3388c6b6e33f3a"
+      },
+      "42": {
+        "customers": 88,
+        "sha256": "a928b8a965c86f99c79af9ea20c28f9d84f42c9e8dc0e09ff71326745896896a"
+      },
+      "43": {
+        "customers": 62,
+        "sha256": "569fe69573be38728ee27b2f85731f3e5214b962780290166d5033531ad0d0ef"
+      },
+      "44": {
+        "customers": 74,
+        "sha256": "92a48ead5c674ef2646bcd01169c7d8fe8228b19c3fd05fd4e8c7fda1b4b4035"
+      },
+      "45": {
+        "customers": 85,
+        "sha256": "2e3f2affbc903ae4d85bcce20d869cb6586bfe5b8296545adab258dd4be38684"
+      },
+      "46": {
+        "customers": 80,
+        "sha256": "cedaf9e2b7d48b7b9a7f78b1b8dfad8582edf1363b506d82c66df936dc0057a8"
+      },
+      "47": {
+        "customers": 90,
+        "sha256": "94d24f33e0bd5f1e1f83bbcbdc437299f6d0711e3a2e09e3c2155375d46aa969"
+      },
+      "48": {
+        "customers": 97,
+        "sha256": "f518d7c160863533680db615205eb56fb1a672ec1b1b2cebbfbb857d4021f2b5"
+      },
+      "49": {
+        "customers": 85,
+        "sha256": "3fdbf7ed714eab45bebc943016d99d80ff2a029bcd0b228264f0b8fa271c711b"
+      },
+      "50": {
+        "customers": 77,
+        "sha256": "be3f34a4ef55b48cf2a9ef5336011fcc443e534d5185ce1d2ecfbfaa2f13ca40"
+      },
+      "51": {
+        "customers": 87,
+        "sha256": "c881cb0cca87ec4280f5f9a520ca646d7f6f848aa825ddef8cd15689cd1b3af3"
+      },
+      "52": {
+        "customers": 82,
+        "sha256": "1b3ae45bdeea448c487e25a5a9ab36becb3b3aeb98b3ec7175ee75d357850b98"
+      },
+      "53": {
+        "customers": 69,
+        "sha256": "0d3cb0c34d2ce599be50156624d17e8cc496a8efd8a92968249102578f85d00d"
+      },
+      "1042": {
+        "customers": 73,
+        "sha256": "53228be99fe27a5a246751e27d2f47c43f260a35d8fb8d6372da34d8656b0db5"
+      },
+      "31379": {
+        "customers": 84,
+        "sha256": "cb81b37fe18b3323af1ebe9e7d32122e74d8aa303595f93f328402182747dca3"
+      }
+    },
+    "all-customer-led": {
+      "37": {
+        "customers": 70,
+        "sha256": "6db85558e69fa74306caf16bc4db0ee1097e44eaf5c7841405261bff51c6da5f"
+      },
+      "42": {
+        "customers": 88,
+        "sha256": "ec55571ec59358743de7c072f4aaa9ec6b01e315a0be6d82a45ed2e40ef7c9e0"
+      },
+      "43": {
+        "customers": 62,
+        "sha256": "ad588c0f525bcdc81bd4704448b0369a5ecda53969cc2bb42b561d16ac66980f"
+      },
+      "44": {
+        "customers": 74,
+        "sha256": "c83668f5b0606a35f22a56fd2dc5d235d592abdbffb06e80df44207acc5ac755"
+      },
+      "45": {
+        "customers": 85,
+        "sha256": "3ef8002bda75cf9bdc91bbf9db9189fb971d1d018ee4eeadb4a01bdeef5069b9"
+      },
+      "46": {
+        "customers": 80,
+        "sha256": "21cbba3680be4f119d41f957a3fe7946618b749d6633e8d95e6dd98535624ad9"
+      },
+      "47": {
+        "customers": 90,
+        "sha256": "866bcb6494920152a054d612ae9f359f09b2335c3594730dfa30d78da1d36c4a"
+      },
+      "48": {
+        "customers": 97,
+        "sha256": "de017ab2b2af2985b8020ec1c94749a85f99959f1eaac3ed322676ecc6cad92c"
+      },
+      "49": {
+        "customers": 85,
+        "sha256": "ddfdc92a40e2cdc15532e61af32feba39b9870ed5c4044cbe26fc321cb8d2bb8"
+      },
+      "50": {
+        "customers": 77,
+        "sha256": "288e2ccfee788bc249e15fc1285feefeef4d77a92682590ec77bbab7af7e4803"
+      },
+      "51": {
+        "customers": 87,
+        "sha256": "ea1a83fac8519ce9712d07b40b3cb4cdac9d246519a0579e5a591d2e9f14257a"
+      },
+      "52": {
+        "customers": 82,
+        "sha256": "a206bd367925f2b5da1a2a89734046652320a75eac58621af5ab8344978ace11"
+      },
+      "53": {
+        "customers": 69,
+        "sha256": "9d017dbd19149b21657ddc6ff26180c95ed3a30f769d92ce7b376de676b1e414"
+      },
+      "1042": {
+        "customers": 73,
+        "sha256": "42b0a39b6ea412ad7eb414158082855af0099f25a125f1fd1b5eb5c5982a6b89"
+      },
+      "31379": {
+        "customers": 84,
+        "sha256": "c51d1c7900870033c2f980983bad56b32a6ce0452a0f6a6b2fd7a96698287e2f"
+      }
+    },
+    "led-first-and-last": {
+      "37": {
+        "customers": 70,
+        "sha256": "542e3713fff071f0a47bf8745ca4c57bd5c582900db404c9146897084452902c"
+      },
+      "42": {
+        "customers": 88,
+        "sha256": "4497c6c4fa7a4e4f13ec32fab0af0cb2343f7fbad8552000cc2186bd39f7f1da"
+      },
+      "43": {
+        "customers": 62,
+        "sha256": "ebcf63c64835ade349b7fd00c110f89d0930a0b0bd293c1d28fb9ddeb20f6289"
+      },
+      "44": {
+        "customers": 74,
+        "sha256": "f5cd0c70a1c84d8158f40bd8528be7e8bb02d88619eccbfa9d5e981e1291d369"
+      },
+      "45": {
+        "customers": 85,
+        "sha256": "2cb0440baf18f824487c93c9f9beda803ed65b25fe2c6c4c72a15564e3056dd2"
+      },
+      "46": {
+        "customers": 80,
+        "sha256": "ec5b672063c32d3100cb5078fde6f5148cbc06ed538278140c43fc8373ddf60c"
+      },
+      "47": {
+        "customers": 90,
+        "sha256": "a943f5b43970f7a2ff08ef1faca6834a6abdd22efd96454ae866cfa436b5161b"
+      },
+      "48": {
+        "customers": 97,
+        "sha256": "a6759adf6414bc6ea210c9b63445722aaa16fe26da024936b5db895370173d43"
+      },
+      "49": {
+        "customers": 85,
+        "sha256": "a8dc78de91d0d174f719331572bf777498319417d916d32a083ca9487dbf2f1b"
+      },
+      "50": {
+        "customers": 77,
+        "sha256": "a21fce4b33fe0143230610d83ccea290ced7d2fc225e08e20f60725e6e7a6b11"
+      },
+      "51": {
+        "customers": 87,
+        "sha256": "34b5d08517b44bb2390afdf83f606bfc3809b8f8ca889ac04d0f1e9a2243c6d1"
+      },
+      "52": {
+        "customers": 82,
+        "sha256": "d219593adfefe544926610c59cdc4bc16dc9a71b4cb50616ef617e4cd393c525"
+      },
+      "53": {
+        "customers": 69,
+        "sha256": "fd2f345a4b9f786b39417865a667a8320c4caacfcb728a1a1a1bd42eb3012d61"
+      },
+      "1042": {
+        "customers": 73,
+        "sha256": "d15685b4732e7dfd6ad4a0301c703ac19d055eedd631f6c1f894280cadb8d13f"
+      },
+      "31379": {
+        "customers": 84,
+        "sha256": "bcc0ecb5254ab9c7141fc8b5011bc3f5f01c27858e458f9c24fb387e91a31f9a"
+      }
+    },
+    "exponential-mix": {
+      "37": {
+        "customers": 70,
+        "sha256": "357cd67d4d797717ef09674f0ed98af5821b4af1502ddc2aae4543ca5ff56298"
+      },
+      "42": {
+        "customers": 88,
+        "sha256": "608e24f540dcf2110ff2e45a239c0a52763a257f5dfbaa135160ca98252687b7"
+      },
+      "43": {
+        "customers": 62,
+        "sha256": "7bfe2586944484000484f71534976a573969f4b3da870ecd0aff3637dbf46537"
+      },
+      "44": {
+        "customers": 74,
+        "sha256": "9e8d3e7a232cadfdcf3057a585ee25104155b18f7bbf350666b0219eee1db677"
+      },
+      "45": {
+        "customers": 85,
+        "sha256": "b28ef3d28264bba5e359c3732596f76e7021c228206b7775f8a4744a0d521c38"
+      },
+      "46": {
+        "customers": 80,
+        "sha256": "f121e77120ecf4349c9504afd87938c509ac272b7ef4ea988ba0ddde31e522ce"
+      },
+      "47": {
+        "customers": 90,
+        "sha256": "b7bcc626fa1eaf5fcdc37e84dea0ac8af5ed2816bd559a05ee0e8076870f89cc"
+      },
+      "48": {
+        "customers": 97,
+        "sha256": "3f0892d22d31d375c2b61bcd26fa707b3ffbe2bc460b79d78dfa75cf451d29c8"
+      },
+      "49": {
+        "customers": 85,
+        "sha256": "fad167984d32dc2028e1206b7fb85ab9fd140511ad111ae7a5934e8f35d93739"
+      },
+      "50": {
+        "customers": 77,
+        "sha256": "9c4d143d9e2ba2ffba54171f0437188e81f7dab3c476bec86e38ffa3e5ca5f47"
+      },
+      "51": {
+        "customers": 87,
+        "sha256": "b5f8cecc0877d1b14e9510ff5b6d5c74e181f3d04bd384c3877607f77b98f1ec"
+      },
+      "52": {
+        "customers": 82,
+        "sha256": "a95d569a97b5766abb9b60ee064066ab097347567a364f33a38024b2d5ede88d"
+      },
+      "53": {
+        "customers": 69,
+        "sha256": "dd765c42f654d7203a74a8860ec350647bcf8df973f1cb35f963c347f40ff306"
+      },
+      "1042": {
+        "customers": 73,
+        "sha256": "605e6414037c69f42913e3c7e6232bf79e9417144ee5d168889c8b6f5ae6402c"
+      },
+      "31379": {
+        "customers": 84,
+        "sha256": "1db89cfbb8419f5fd432ac502c16ef86fdb122fbf6775f3a4eab9064254d9811"
+      }
+    },
+    "shuffled-ids": {
+      "37": {
+        "customers": 70,
+        "sha256": "21013cecd2fc4fd177e44f17af334b6494d2668900f19f0933cf151358cf78ff"
+      },
+      "42": {
+        "customers": 88,
+        "sha256": "7b5cd119545304d6b257e31fde931a0d62dd41abe476a0ab519fe74f54a4aa34"
+      },
+      "43": {
+        "customers": 62,
+        "sha256": "8ac0cb58e6344f06a05d561df6675d4218c7ce55169cfc52ade2e6f899bae87e"
+      },
+      "44": {
+        "customers": 74,
+        "sha256": "34917c4e56031b9612a30f962ce7f9a36d40037a562b647d1d35d6aa396fde25"
+      },
+      "45": {
+        "customers": 85,
+        "sha256": "ea0b233cb91ecb2896b56e325860fe285a317612d2070e53e9d72d610fc12101"
+      },
+      "46": {
+        "customers": 80,
+        "sha256": "22369374b11147331791374cc809ee5af5168fe0096fb76ad7f701c1f7f16145"
+      },
+      "47": {
+        "customers": 90,
+        "sha256": "0b4d1dba357ca545ac6cc4576822a080362f72b3daef47acb3e44aefe46eafd5"
+      },
+      "48": {
+        "customers": 97,
+        "sha256": "dfe46672b1137ee518e1c2feb575ada3866224c9c2072127bdc0a727115b64af"
+      },
+      "49": {
+        "customers": 85,
+        "sha256": "f42289b63f608acc5910640a6eee139e6146a28f093916c5ea5a4e81c67cba29"
+      },
+      "50": {
+        "customers": 77,
+        "sha256": "75a4e9ed05735f6cac5b3c4c7f3220125dd3301bed610a0af59694af220c0f03"
+      },
+      "51": {
+        "customers": 87,
+        "sha256": "a4e0002281dfebf5362e61b2cace6efb5bbbc4a20b0d53be52d8736fbccec415"
+      },
+      "52": {
+        "customers": 82,
+        "sha256": "66169a318019d8328a8fa6b0a28b8e0a2c2f2cd360a6b95259253ff2f3cb7747"
+      },
+      "53": {
+        "customers": 69,
+        "sha256": "fee49d806defe4cab8fcdfd30ba779cfd3d6b1e044c170d3c9e91df0ae32045d"
+      },
+      "1042": {
+        "customers": 73,
+        "sha256": "92e65314075bbf6ea775710add89684251cf09041c29b90d5884820acec27b51"
+      },
+      "31379": {
+        "customers": 84,
+        "sha256": "9cd12d186a03a5d0e342a6df88dd1e822003f008a6e23a3d18de0cb6c18f6e67"
+      }
+    },
+    "busy-bursty": {
+      "37": {
+        "customers": 110,
+        "sha256": "bc3e143637bb3b747506abe0bbd30093541e4c9df44cc5d648ea8e125e87e917"
+      },
+      "42": {
+        "customers": 121,
+        "sha256": "ab6960f80bc8328cec447978ca5faf34d71a496b6e750cc7a60593cce96b4c55"
+      },
+      "43": {
+        "customers": 98,
+        "sha256": "963e69da5b39da3871c1812f755c3f43865f645d3961d5bfcb9ff75910b303a2"
+      },
+      "44": {
+        "customers": 111,
+        "sha256": "2ad963207f2362812916e16f9df75046427963fcf389eb3043879deededc4fcc"
+      },
+      "45": {
+        "customers": 119,
+        "sha256": "b04436e71fe5cb0967188d097f860ea3635203bdba325b88a65262e845afe689"
+      },
+      "46": {
+        "customers": 98,
+        "sha256": "3afe4624cf1c674e4e8cbcf0e1da65c780826464e360c325f2d122274ac6265c"
+      },
+      "47": {
+        "customers": 119,
+        "sha256": "6660fe6e8a3bf7ee8d1fc3e9af69a8f096e077ef91db4e60a5893d617b0abf8e"
+      },
+      "48": {
+        "customers": 117,
+        "sha256": "c5b4e03ce094413c2499bccd113b970b472b86bf4f25cc8ebc38b751ed4c66ae"
+      },
+      "49": {
+        "customers": 101,
+        "sha256": "e05f60caa95878d856eacf0d324408b8e8851e9a8685264904ab07d93b59525d"
+      },
+      "50": {
+        "customers": 132,
+        "sha256": "3d32efd0e0a8ccc4c2e3b3d4b35637b79c2870f0e70e54836e8ad10787946f6c"
+      },
+      "51": {
+        "customers": 124,
+        "sha256": "9330a0050bdd0a64dd13192d76faa3a54379f24a83f7bdae0ae74f54e6c4a928"
+      },
+      "52": {
+        "customers": 122,
+        "sha256": "ccc10a25bffa308a34fe1f49bf5e946255f653dad0ba03ddd2289a6cd752a15b"
+      },
+      "53": {
+        "customers": 111,
+        "sha256": "f34f9b21dcacdde04359ecdb120afc730bf9095f624fdfc1b49289960af527cc"
+      },
+      "1042": {
+        "customers": 105,
+        "sha256": "ff8dfdf54ece06e6d7829e13dd985e7df54d4d07d45ad87db1bd1feb45eda4c8"
+      },
+      "31379": {
+        "customers": 115,
+        "sha256": "01e2b385420f5b99963290ed25a91d889c87717713a8b5bcbedceb48b5d2b157"
+      }
+    },
+    "example: Saturday pantry": {
+      "37": {
+        "customers": 87,
+        "sha256": "c436f3fd0c75d11e7d57b75543ed6b758a505ed0dfb0e58b36880dc429526af5"
+      },
+      "42": {
+        "customers": 86,
+        "sha256": "a8e4aef1aca3c82d20a26704d2eb538a4b6123dad4d8b95649e08aaa70641c48"
+      },
+      "43": {
+        "customers": 62,
+        "sha256": "bafdddfc80c57ff9746a4a5d747ae15aff87cb339160754434a91017f71c87c9"
+      },
+      "44": {
+        "customers": 80,
+        "sha256": "9a9bc9579d11b0ecd6ecd4f1d5f436f1f37bcc240c69df0272bf2ee6a2b74dcf"
+      },
+      "45": {
+        "customers": 89,
+        "sha256": "93d926b0f9bd62ed79546824c52f799b210434c46a6469328c32369d38a5e059"
+      },
+      "46": {
+        "customers": 72,
+        "sha256": "356cb05533e975a5c5b2a4d6bb7f7e2e3c809df267717ee5e4baa1d95990fa97"
+      },
+      "47": {
+        "customers": 79,
+        "sha256": "003ce2a0deccbef98e95748d47f7a3cce0002171440d023156b4b17984548a18"
+      },
+      "48": {
+        "customers": 79,
+        "sha256": "210afd73851eebe0e7c21eb7f6b03d4b5b1e779631e1ec1c88b1dba6454c9ba6"
+      },
+      "49": {
+        "customers": 72,
+        "sha256": "b9ec6a9f3028ee8d075fc76b9a71e470dd792a59b2c17a22078e1e84a28b80a6"
+      },
+      "50": {
+        "customers": 91,
+        "sha256": "3923a703a04879bc192eb1b14a1cfca7e0b31ab356e2b2f67a9a990d9a1cd0b5"
+      },
+      "51": {
+        "customers": 98,
+        "sha256": "1378394450627bbca7e4597a34a2c47d28180453aac13d78e42e839543e48b2b"
+      },
+      "52": {
+        "customers": 77,
+        "sha256": "6dbb4197e6c2a2c236079d233e3e292ba511447ce205b5b4d8b0505971f8fb6e"
+      },
+      "53": {
+        "customers": 81,
+        "sha256": "9fe6e1cab815fb475ea404652a64763b7006909d8f64e36d2b89ec826da92626"
+      },
+      "1042": {
+        "customers": 65,
+        "sha256": "acb8ef5446a5af9ffd3decde25c509e1cf7b80106c346bb49dd91237a4f88feb"
+      },
+      "31379": {
+        "customers": 84,
+        "sha256": "b52bbcc0c3bae928a8c3cbb9fd2fc1bfc5b261434bae54de5091ccd596cfcab8"
+      }
+    },
+    "example: Tuesday mobile pantry": {
+      "37": {
+        "customers": 95,
+        "sha256": "d67997ed0bd9b9ba6aa32b046083181ee319195d10c64aa3075626ed008b8ef1"
+      },
+      "42": {
+        "customers": 105,
+        "sha256": "2c389715776db4ba0bfbed21315f8775dd3b513ddee65e55a885c5de1651cc95"
+      },
+      "43": {
+        "customers": 76,
+        "sha256": "5a69765d21c69f1cc47a361a3695cdc3c8ff5130270e087bf50175f9fd6c46fd"
+      },
+      "44": {
+        "customers": 97,
+        "sha256": "90260bd5ea530263329c014f728c0f3245a3ccd0ace0e7a4a764e6d4c8fa153b"
+      },
+      "45": {
+        "customers": 116,
+        "sha256": "610164af54b26e5a94cae05db5d216082ddd8f894f0addfb8cca4a46ae5ea9be"
+      },
+      "46": {
+        "customers": 100,
+        "sha256": "4481c37df91154077ee686737f300a8dccb5fa32311209c130a4178030d40bf3"
+      },
+      "47": {
+        "customers": 119,
+        "sha256": "e4456423ce2abbda44b3242477f8d13092b43138ff0d598193638334c9f6e0bb"
+      },
+      "48": {
+        "customers": 117,
+        "sha256": "aa93097b8b012b13cf2685ea3d1c30d22e96ab3afe1c35fe5aadc73b683239f1"
+      },
+      "49": {
+        "customers": 98,
+        "sha256": "40645703dbf840a26c048911bc18ace68cd1b2476ae06f7b75c949d704234b1a"
+      },
+      "50": {
+        "customers": 103,
+        "sha256": "660192210394e33f8e9d676c0862360228bd497cad70daa5fe30c0f16f92430e"
+      },
+      "51": {
+        "customers": 109,
+        "sha256": "83c35f915b6a7c371763dda99c06bf13caefc66fe296d0af2af27228f709724e"
+      },
+      "52": {
+        "customers": 112,
+        "sha256": "d5837c63907170064714367f6774d9ee3980cbcce7dd18d4014927e7e48b0206"
+      },
+      "53": {
+        "customers": 87,
+        "sha256": "4992375dfcc6c23bec73e20ee5818c628cb1b3ed1198e2dd2b6ebfb2dd57e488"
+      },
+      "1042": {
+        "customers": 92,
+        "sha256": "d525109edba476849ecf33afc97eeb97f15470701351614cf1750ab35aaa3546"
+      },
+      "31379": {
+        "customers": 105,
+        "sha256": "60062a94e8006c8dc4d524506346a1c25cde5fd7a32a41e0c8c1cda879c1a92c"
+      }
+    },
+    "example: Free clinic evening hours": {
+      "37": {
+        "customers": 19,
+        "sha256": "1dc857e71092a51ea7441c514f2f3162b2f6c8d06bfd73d1d6659e5f1f4b944a"
+      },
+      "42": {
+        "customers": 35,
+        "sha256": "0b4fc9e05f24cbcbea7c18edf0110a7718ab7e3d982593d9fdf062bcbbf94b3f"
+      },
+      "43": {
+        "customers": 22,
+        "sha256": "eb13db5dd10b7150ebe65cedc81a98687a963775f7c6230f424bf4c2ebde8632"
+      },
+      "44": {
+        "customers": 25,
+        "sha256": "b9fc9674d9f046ccde1cb4a903855db28c351350a4b24083ddda285f40edb46d"
+      },
+      "45": {
+        "customers": 23,
+        "sha256": "e9b5a2ba0cfec7c362d1e51eb0bf9e731313125e2d452ce845540bd999b7ef12"
+      },
+      "46": {
+        "customers": 29,
+        "sha256": "9f8dd55fca0f06ae7b500dcad05665a60702554d64db9ae75def126ca11791a0"
+      },
+      "47": {
+        "customers": 29,
+        "sha256": "1ca969ab882c9a5457c39869be211d8dc8b74a18277800798c3e2f0f74cb750c"
+      },
+      "48": {
+        "customers": 34,
+        "sha256": "3d1ffc3927a71b54897844769b2050cf56d549ed278acb905e0884ed82889375"
+      },
+      "49": {
+        "customers": 32,
+        "sha256": "61aeb53e4d11aa8506a64a6dfc5a4f242a7b5aa612cdf10c3ef752ee88e78f29"
+      },
+      "50": {
+        "customers": 31,
+        "sha256": "3a9568fd197c0c6b01e3a28bf205756717ac8865ca06972d9a29c127b250c9c9"
+      },
+      "51": {
+        "customers": 30,
+        "sha256": "1ed9d6bd837a39fd82becbd5394e227613035fe27948c4d4f6be961d62d4febf"
+      },
+      "52": {
+        "customers": 27,
+        "sha256": "7dbab6fff5fbf212f2ee6d47c1a7609ea0d66dffd03e4e54f47fed755c75f66d"
+      },
+      "53": {
+        "customers": 21,
+        "sha256": "0d7b973792106b66c885335d907b0b45cd63b60598a4e153d47641d59d194777"
+      },
+      "1042": {
+        "customers": 22,
+        "sha256": "43af421d45993556f71f6ab58f84949edceeb2d2a124387e8a3d48eb130b2b62"
+      },
+      "31379": {
+        "customers": 22,
+        "sha256": "d0ac1cacc9c0fd5afa1577f9d38e4e421ececde87a51b44e802cf4ee1215761a"
+      }
+    },
+    "example: Senior box day": {
+      "37": {
+        "customers": 65,
+        "sha256": "054581074d9229f5cb6470c08ec980bfcd24a6e5989ff7697bdfd49733ade0bb"
+      },
+      "42": {
+        "customers": 69,
+        "sha256": "857e5e7e63347c363533672682118fcf592497aa7a58830387c053a765e697b1"
+      },
+      "43": {
+        "customers": 47,
+        "sha256": "216f85e859988b0d559332c58f255822ac5e457fedcc5d4cd19dd17931fbb529"
+      },
+      "44": {
+        "customers": 57,
+        "sha256": "1fe799c7fb5de498d055a18c88398ad556cd0273788f9488e43c3afd38a7c6f0"
+      },
+      "45": {
+        "customers": 70,
+        "sha256": "3992d752d6235f2d069fb749cb65514609b7db6b01f901ca9532f3c6d1a860ea"
+      },
+      "46": {
+        "customers": 55,
+        "sha256": "0f84a2f6a47415e32cd5175b6d6efb852cc2f143442ec6aca2ca25e109750aba"
+      },
+      "47": {
+        "customers": 62,
+        "sha256": "875015fd2ed4881c478740e5062c77448f487cef12374d9de125750276146c2a"
+      },
+      "48": {
+        "customers": 61,
+        "sha256": "bc8dd24ba2e834ec56e2ea4746a87607810eee0fd5db9198342f9b23370eac88"
+      },
+      "49": {
+        "customers": 51,
+        "sha256": "5fae0abee692acea0aa5ac0607261bc4651a5783be5efcc594474d120dbdcd94"
+      },
+      "50": {
+        "customers": 58,
+        "sha256": "9fc2fb77f6cd41c007d9af033b9240d74376693bf0fa70469bb81a117d71e9cb"
+      },
+      "51": {
+        "customers": 71,
+        "sha256": "84ac304c80b2fcfe6c1f6eb6c42a7d45e9c1e04917c66de84f481792d8ba2486"
+      },
+      "52": {
+        "customers": 60,
+        "sha256": "0350d25bee9b0d170d274407c99fbd62bbc71fcc6475863e2fa0c26b18971d3e"
+      },
+      "53": {
+        "customers": 57,
+        "sha256": "b361c41c12ee0e24ad0ddccd05b77a7e72cd9eb592b779f12a0879fea2d15de8"
+      },
+      "1042": {
+        "customers": 53,
+        "sha256": "3197f64b4624cb090b3d85b97db0f07e808fab5e04d06790b0e5831cfad435c2"
+      },
+      "31379": {
+        "customers": 59,
+        "sha256": "69da8670edddb6f6640958f0dfacebbaf41bc133e30f71db6e0bcbf8ac73fc47"
+      }
+    },
+    "example: Back-to-school drive": {
+      "37": {
+        "customers": 97,
+        "sha256": "48f854d1afc3962364a6a354ec87c45d7bf6a40e3b78253e8c5b0e98d211da09"
+      },
+      "42": {
+        "customers": 89,
+        "sha256": "41da2313ec1cb578ed60d8734bb66359b8d59cd407f1a42d427b2b6b06f65e5c"
+      },
+      "43": {
+        "customers": 77,
+        "sha256": "ed475a09091af1b50628ce7a1ecbcb41af096ba8d49eaade511fbcf862c5e753"
+      },
+      "44": {
+        "customers": 86,
+        "sha256": "6a9664498631cdacce775405dc340a70f417fcd165b39daf6e9e90dd0389e1e5"
+      },
+      "45": {
+        "customers": 100,
+        "sha256": "482282b704fae65bb76aed6b10bf3f8822c621de54108f5ff1d4a12203c001eb"
+      },
+      "46": {
+        "customers": 78,
+        "sha256": "011bba0a1f188ddd765e2b78cffc340704dc991b9db7e1c266df10872d035f1f"
+      },
+      "47": {
+        "customers": 89,
+        "sha256": "9dc5ed857104a0b132d78e908fb97b6ba5ad86dee2c692f723ae801e1cfa7110"
+      },
+      "48": {
+        "customers": 87,
+        "sha256": "930a2c4c8605c713853fbc7d4f71fc6ad73e5955e1da92e33b673c78cd0b62d0"
+      },
+      "49": {
+        "customers": 75,
+        "sha256": "3ed7b1ea69d35f294c7b87a70c1d95506b4cbd165b4e36b967e5e2b8e25293e1"
+      },
+      "50": {
+        "customers": 104,
+        "sha256": "9418076efd0b5f2239514181fc1fe8bb0c3033e63b3c1ab65429168925dbd62b"
+      },
+      "51": {
+        "customers": 108,
+        "sha256": "3e83b202695b870c97cb778b2a0d1cf44cb05b52370db375f87b69a1633bbce4"
+      },
+      "52": {
+        "customers": 90,
+        "sha256": "a0c7bea9ee5731f627e0c9d09a0ae5a4ef7c7895b190b50ef5a8473e1594e6f5"
+      },
+      "53": {
+        "customers": 93,
+        "sha256": "22e2240ab2d72eefd837de6c532af2d2f55a30d2f23655f3df517110ff8d4f56"
+      },
+      "1042": {
+        "customers": 78,
+        "sha256": "d67709d13a1a4cc35ac093858a022a398a104f6dfb93b8172839f4ff07d301f4"
+      },
+      "31379": {
+        "customers": 100,
+        "sha256": "19400802ace861c5b37c5a0802db683673a92962d47c548e2fbc5ba3af32959c"
+      }
+    },
+    "example: Thanksgiving turkey giveaway": {
+      "37": {
+        "customers": 119,
+        "sha256": "1a51dbf1bf78290c28ae5ca15ceb1bbc2986f6a6642e25ff73a8dbd9f99851c0"
+      },
+      "42": {
+        "customers": 123,
+        "sha256": "37f0b5e7b14b49e53547319c97f217dcb55e71c6c1b933829aa9f80097a90d7b"
+      },
+      "43": {
+        "customers": 99,
+        "sha256": "2ee241edec2c17f8cec9972b0af913cffbbd9ed697f9678f3e21f289743474c2"
+      },
+      "44": {
+        "customers": 118,
+        "sha256": "45c6256e5802d78690d65e059d23d5467d9af9e1c606a2c5a996f24c9ef44a52"
+      },
+      "45": {
+        "customers": 130,
+        "sha256": "9090ce409069ad89410e1b2a8a155c094c6d929a8ef269744852ba3c0ba6708d"
+      },
+      "46": {
+        "customers": 102,
+        "sha256": "e87d92d61b48f3194be66bc8ec4b3f050d0b426ce5cedb0a1dba48a51b8d6a4b"
+      },
+      "47": {
+        "customers": 124,
+        "sha256": "680bcebafc365ca76890115baea372e1d4b1a320ab6e14e68e6fa5a2650f4b3c"
+      },
+      "48": {
+        "customers": 132,
+        "sha256": "a9a75c5aa8fe9bd1edc395550a80db4784d343696f6860b5c7421ddd5503ead3"
+      },
+      "49": {
+        "customers": 113,
+        "sha256": "ff59df1ee64765b63cec94a1ad0151b64541b996e920dba984d3f359cbdc159b"
+      },
+      "50": {
+        "customers": 137,
+        "sha256": "32a8d4b575d7e5c4c3adf7aad0ddaff8e17363cb787abb17579365feb193e0d3"
+      },
+      "51": {
+        "customers": 133,
+        "sha256": "de8d6051d7e848e037123a085dd05cfcb8aab1a4b22fe1b6c3c97cf4bc77837a"
+      },
+      "52": {
+        "customers": 129,
+        "sha256": "b7635fcce6d2677a35b298adedae3889a63d8941576a04a4aa1fa3dad99a3782"
+      },
+      "53": {
+        "customers": 121,
+        "sha256": "169da7549bf14a84c5a25076928c41f854217a784e9febd1b3534421f886bee9"
+      },
+      "1042": {
+        "customers": 110,
+        "sha256": "1adc0932b62263c335b35c2cc9bfc7c00449ff3bd8c84778d9f6c8f2b9fcf07f"
+      },
+      "31379": {
+        "customers": 132,
+        "sha256": "ae9fe9e56c2729b273504cd2c6ced194ef735131c48859dd41a2d2116755ade9"
+      }
+    },
+    "example: Wednesday produce market": {
+      "37": {
+        "customers": 66,
+        "sha256": "4f7b7bae63957b39b7df3b7b77571c6a61688d433532014243729a256bf845a3"
+      },
+      "42": {
+        "customers": 83,
+        "sha256": "c6d61b4248f56371f8db2d03d72174cbbf5c7d142e3f1fd59ea7d07608b91210"
+      },
+      "43": {
+        "customers": 57,
+        "sha256": "1ad9feb69c1e70a7c15b729ab9882596aa6b46cc8cde0b3bb251b7ee664ca204"
+      },
+      "44": {
+        "customers": 69,
+        "sha256": "c3c1a39813610355667c751e28cb874b89a0e8b5b1ceec5298403a7d7f6409c2"
+      },
+      "45": {
+        "customers": 80,
+        "sha256": "ac1bfae627195a8e90d1036384b53af5db19c0f0da54416839f02de8c56e23fc"
+      },
+      "46": {
+        "customers": 74,
+        "sha256": "41adaa47377657a84f1eac148fe441f58f0c668e17ff1ca972dd1bf0c4d7cf44"
+      },
+      "47": {
+        "customers": 86,
+        "sha256": "f28f15c504d0c3ba47b03c8d7ce4e6b5f070ca0e9c93adc7bec0f766630bcc06"
+      },
+      "48": {
+        "customers": 92,
+        "sha256": "e8b4eac16e720e225454fda6bd503dcdd68ba8b3a0745d1fb8e7ee30950dabd9"
+      },
+      "49": {
+        "customers": 82,
+        "sha256": "003b22bc68fb438e0e67e4976ce9fe38e2f2f78258a4ea30742077256be416dd"
+      },
+      "50": {
+        "customers": 70,
+        "sha256": "bec4741a8b5aa6d0ee3d13ffedc31b8615967da696e71298ccd0e594a1b41491"
+      },
+      "51": {
+        "customers": 83,
+        "sha256": "394fff40e7f50bbba6aec16b88d6d02be237d01314be07bff0f64168f1b7c94c"
+      },
+      "52": {
+        "customers": 79,
+        "sha256": "704f1e30ba35eace0b08f9949068e2a93d7e2bfbff14441838012b5b6420eff9"
+      },
+      "53": {
+        "customers": 62,
+        "sha256": "93d86c385362261a474169932d679184bbcce9a28c0895f835f1876fbe324ed7"
+      },
+      "1042": {
+        "customers": 69,
+        "sha256": "6af917aec23b423c32fa0deabf590e9dbcf32f0c2eaaea4015437906a886bbf8"
+      },
+      "31379": {
+        "customers": 79,
+        "sha256": "4256198a1d152f0117b8ff96e8e943b0c8a096e2b9bc1f3bb69e1f2f140b151d"
+      }
+    }
+  },
+  "optimizer": {
+    "test-1 | own settings": {
+      "mean_wait": {
+        "workers": [
+          1
+        ],
+        "metrics": {
+          "mean_wait": 31.323925450373316,
+          "p90_wait": 68.80330481223172,
+          "balance": 0,
+          "utilization": [
+            0.9231937797568535
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1
+        ],
+        "metrics": {
+          "mean_wait": 31.323925450373316,
+          "p90_wait": 68.80330481223172,
+          "balance": 0,
+          "utilization": [
+            0.9231937797568535
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1
+        ],
+        "metrics": {
+          "mean_wait": 31.323925450373316,
+          "p90_wait": 68.80330481223172,
+          "balance": 0,
+          "utilization": [
+            0.9231937797568535
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1
+        ],
+        "metrics": {
+          "mean_wait": 31.323925450373316,
+          "p90_wait": 68.80330481223172,
+          "balance": 0,
+          "utilization": [
+            0.9231937797568535
+          ]
+        }
+      }
+    },
+    "test-1 | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1
+        ],
+        "metrics": {
+          "mean_wait": 33.68911864297548,
+          "p90_wait": 71.50537015606912,
+          "balance": 0,
+          "utilization": [
+            0.9528828460259217
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1
+        ],
+        "metrics": {
+          "mean_wait": 33.68911864297548,
+          "p90_wait": 71.50537015606912,
+          "balance": 0,
+          "utilization": [
+            0.9528828460259217
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1
+        ],
+        "metrics": {
+          "mean_wait": 33.68911864297548,
+          "p90_wait": 71.50537015606912,
+          "balance": 0,
+          "utilization": [
+            0.9528828460259217
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1
+        ],
+        "metrics": {
+          "mean_wait": 33.68911864297548,
+          "p90_wait": 71.50537015606912,
+          "balance": 0,
+          "utilization": [
+            0.9528828460259217
+          ]
+        }
+      }
+    },
+    "test-2 | own settings": {
+      "mean_wait": {
+        "workers": [
+          2,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 9.916044791322005,
+          "p90_wait": 25.785795824923184,
+          "balance": 0.03047622663303037,
+          "utilization": [
+            0.6279837855968448,
+            0.6353450401711743,
+            0.6123062356289762
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 9.916044791322005,
+          "p90_wait": 25.785795824923184,
+          "balance": 0.03047622663303037,
+          "utilization": [
+            0.6279837855968448,
+            0.6353450401711743,
+            0.6123062356289762
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 9.916044791322005,
+          "p90_wait": 25.785795824923184,
+          "balance": 0.03047622663303037,
+          "utilization": [
+            0.6279837855968448,
+            0.6353450401711743,
+            0.6123062356289762
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 80.30714596699578,
+          "p90_wait": 142.34121902146194,
+          "balance": 0.2372188496529621,
+          "utilization": [
+            0.9941811700643228,
+            0.5052230183968391,
+            0.3259520968605426
+          ]
+        }
+      }
+    },
+    "test-2 | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          2,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 11.454455516537607,
+          "p90_wait": 31.33901722490242,
+          "balance": 0.03088711707433957,
+          "utilization": [
+            0.6367758758384297,
+            0.6487305516866985,
+            0.6397539050208543
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 11.454455516537607,
+          "p90_wait": 31.33901722490242,
+          "balance": 0.03088711707433957,
+          "utilization": [
+            0.6367758758384297,
+            0.6487305516866985,
+            0.6397539050208543
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 11.454455516537607,
+          "p90_wait": 31.33901722490242,
+          "balance": 0.03088711707433957,
+          "utilization": [
+            0.6367758758384297,
+            0.6487305516866985,
+            0.6397539050208543
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 88.50414756867735,
+          "p90_wait": 152.27212588035738,
+          "balance": 0.23399963132878038,
+          "utilization": [
+            0.9956768190951977,
+            0.508085874010477,
+            0.3366807895654297
+          ]
+        }
+      }
+    },
+    "medium | own settings": {
+      "mean_wait": {
+        "workers": [
+          2,
+          3,
+          0,
+          4,
+          3,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 21.27494648912019,
+          "p90_wait": 50.68166749808415,
+          "balance": 0.09422693614578727,
+          "utilization": [
+            0.6307011966478618,
+            0.828958860639996,
+            null,
+            0.7203770914180714,
+            0.5480095589834321,
+            0.6904031409025869
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          3,
+          0,
+          4,
+          3,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 21.27494648912019,
+          "p90_wait": 50.68166749808415,
+          "balance": 0.09422693614578727,
+          "utilization": [
+            0.6307011966478618,
+            0.828958860639996,
+            null,
+            0.7203770914180714,
+            0.5480095589834321,
+            0.6904031409025869
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          4,
+          0,
+          4,
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 22.286724747249337,
+          "p90_wait": 53.72745037983344,
+          "balance": 0.06711884756429842,
+          "utilization": [
+            0.6307011966478618,
+            0.6224869708937831,
+            null,
+            0.7212357011050325,
+            0.8220008917246954,
+            0.6902872391718651
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          3,
+          0,
+          4,
+          3,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 21.27494648912019,
+          "p90_wait": 50.68166749808415,
+          "balance": 0.09422693614578727,
+          "utilization": [
+            0.6307011966478618,
+            0.828958860639996,
+            null,
+            0.7203770914180714,
+            0.5480095589834321,
+            0.6904031409025869
+          ]
+        }
+      }
+    },
+    "medium | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          2,
+          4,
+          0,
+          4,
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 20.628014948565475,
+          "p90_wait": 52.908098128288884,
+          "balance": 0.06429303338697358,
+          "utilization": [
+            0.6479102559814108,
+            0.6314725316436269,
+            null,
+            0.7233861606523038,
+            0.8248905472115575,
+            0.6783774590157019
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          4,
+          0,
+          4,
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 20.628014948565475,
+          "p90_wait": 52.908098128288884,
+          "balance": 0.06429303338697358,
+          "utilization": [
+            0.6479102559814108,
+            0.6314725316436269,
+            null,
+            0.7233861606523038,
+            0.8248905472115575,
+            0.6783774590157019
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          4,
+          0,
+          4,
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 20.628014948565475,
+          "p90_wait": 52.908098128288884,
+          "balance": 0.06429303338697358,
+          "utilization": [
+            0.6479102559814108,
+            0.6314725316436269,
+            null,
+            0.7233861606523038,
+            0.8248905472115575,
+            0.6783774590157019
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          3,
+          0,
+          4,
+          3,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 21.998315805809593,
+          "p90_wait": 52.91151573741345,
+          "balance": 0.09619047763781048,
+          "utilization": [
+            0.6479102559814108,
+            0.8412873839091566,
+            null,
+            0.722813025960923,
+            0.5497328779854642,
+            0.6779762139964407
+          ]
+        }
+      }
+    },
+    "large | own settings": {
+      "mean_wait": {
+        "workers": [
+          2,
+          3,
+          5,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 30.98399774982328,
+          "p90_wait": 67.37412568281928,
+          "balance": 0.06709193192797397,
+          "utilization": [
+            0.5873193055080461,
+            0.7792388025539649,
+            0.7009763469628243,
+            null,
+            0.7270668611114698,
+            0.7781910840268678,
+            0.5834843119328625,
+            0.7728946109890584,
+            0.7209908199049974,
+            0.7677509145251048
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          3,
+          5,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 30.98399774982328,
+          "p90_wait": 67.37412568281928,
+          "balance": 0.06709193192797397,
+          "utilization": [
+            0.5873193055080461,
+            0.7792388025539649,
+            0.7009763469628243,
+            null,
+            0.7270668611114698,
+            0.7781910840268678,
+            0.5834843119328625,
+            0.7728946109890584,
+            0.7209908199049974,
+            0.7677509145251048
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          3,
+          5,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 30.98399774982328,
+          "p90_wait": 67.37412568281928,
+          "balance": 0.06709193192797397,
+          "utilization": [
+            0.5873193055080461,
+            0.7792388025539649,
+            0.7009763469628243,
+            null,
+            0.7270668611114698,
+            0.7781910840268678,
+            0.5834843119328625,
+            0.7728946109890584,
+            0.7209908199049974,
+            0.7677509145251048
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          3,
+          4,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          4
+        ],
+        "metrics": {
+          "mean_wait": 40.42711294558803,
+          "p90_wait": 87.53418980742919,
+          "balance": 0.09927037325398004,
+          "utilization": [
+            0.5873193055080461,
+            0.7792388025539649,
+            0.8566997905625601,
+            null,
+            0.7096154743158659,
+            0.7600776109603775,
+            0.5697919614234447,
+            0.755193502857952,
+            0.7046053277693141,
+            0.5634981377030376
+          ]
+        }
+      }
+    },
+    "large | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          2,
+          3,
+          5,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 23.91523080123206,
+          "p90_wait": 54.31042751876947,
+          "balance": 0.06789681835065312,
+          "utilization": [
+            0.5758061390738034,
+            0.7673110557578162,
+            0.6778528719197918,
+            null,
+            0.7009784892730933,
+            0.7660449461934299,
+            0.5644957947639243,
+            0.7584016119694604,
+            0.707008199404952,
+            0.7509887279774219
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          3,
+          5,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 23.91523080123206,
+          "p90_wait": 54.31042751876947,
+          "balance": 0.06789681835065312,
+          "utilization": [
+            0.5758061390738034,
+            0.7673110557578162,
+            0.6778528719197918,
+            null,
+            0.7009784892730933,
+            0.7660449461934299,
+            0.5644957947639243,
+            0.7584016119694604,
+            0.707008199404952,
+            0.7509887279774219
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          3,
+          5,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 23.91523080123206,
+          "p90_wait": 54.31042751876947,
+          "balance": 0.06789681835065312,
+          "utilization": [
+            0.5758061390738034,
+            0.7673110557578162,
+            0.6778528719197918,
+            null,
+            0.7009784892730933,
+            0.7660449461934299,
+            0.5644957947639243,
+            0.7584016119694604,
+            0.707008199404952,
+            0.7509887279774219
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          3,
+          4,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          4
+        ],
+        "metrics": {
+          "mean_wait": 31.43052731719871,
+          "p90_wait": 69.82762987391817,
+          "balance": 0.09765237252493122,
+          "utilization": [
+            0.5758061390738034,
+            0.7673110557578162,
+            0.8397441432078478,
+            null,
+            0.6947189315508937,
+            0.758786933731587,
+            0.5592151593016123,
+            0.7517595974417787,
+            0.7001400548157968,
+            0.5575720553128984
+          ]
+        }
+      }
+    },
+    "one-station | own settings": {
+      "mean_wait": {
+        "workers": [
+          2
+        ],
+        "metrics": {
+          "mean_wait": 5.015378415046314,
+          "p90_wait": 13.314401565615995,
+          "balance": 0,
+          "utilization": [
+            0.831325010870238
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2
+        ],
+        "metrics": {
+          "mean_wait": 5.015378415046314,
+          "p90_wait": 13.314401565615995,
+          "balance": 0,
+          "utilization": [
+            0.831325010870238
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2
+        ],
+        "metrics": {
+          "mean_wait": 5.015378415046314,
+          "p90_wait": 13.314401565615995,
+          "balance": 0,
+          "utilization": [
+            0.831325010870238
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2
+        ],
+        "metrics": {
+          "mean_wait": 5.015378415046314,
+          "p90_wait": 13.314401565615995,
+          "balance": 0,
+          "utilization": [
+            0.831325010870238
+          ]
+        }
+      }
+    },
+    "one-station | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          2
+        ],
+        "metrics": {
+          "mean_wait": 8.638036992345116,
+          "p90_wait": 22.35551084519571,
+          "balance": 0,
+          "utilization": [
+            0.8373210720495952
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2
+        ],
+        "metrics": {
+          "mean_wait": 8.638036992345116,
+          "p90_wait": 22.35551084519571,
+          "balance": 0,
+          "utilization": [
+            0.8373210720495952
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2
+        ],
+        "metrics": {
+          "mean_wait": 8.638036992345116,
+          "p90_wait": 22.35551084519571,
+          "balance": 0,
+          "utilization": [
+            0.8373210720495952
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2
+        ],
+        "metrics": {
+          "mean_wait": 8.638036992345116,
+          "p90_wait": 22.35551084519571,
+          "balance": 0,
+          "utilization": [
+            0.8373210720495952
+          ]
+        }
+      }
+    },
+    "all-customer-led | own settings": {
+      "mean_wait": {
+        "workers": [
+          0,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0,
+          "p90_wait": 0,
+          "balance": 0,
+          "utilization": [
+            null,
+            null
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          0,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0,
+          "p90_wait": 0,
+          "balance": 0,
+          "utilization": [
+            null,
+            null
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          0,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0,
+          "p90_wait": 0,
+          "balance": 0,
+          "utilization": [
+            null,
+            null
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          0,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0,
+          "p90_wait": 0,
+          "balance": 0,
+          "utilization": [
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "all-customer-led | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          0,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0,
+          "p90_wait": 0,
+          "balance": 0,
+          "utilization": [
+            null,
+            null
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          0,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0,
+          "p90_wait": 0,
+          "balance": 0,
+          "utilization": [
+            null,
+            null
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          0,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0,
+          "p90_wait": 0,
+          "balance": 0,
+          "utilization": [
+            null,
+            null
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          0,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0,
+          "p90_wait": 0,
+          "balance": 0,
+          "utilization": [
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "led-first-and-last | own settings": {
+      "mean_wait": {
+        "workers": [
+          0,
+          2,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0.5847181191846197,
+          "p90_wait": 2.21735853486922,
+          "balance": 0,
+          "utilization": [
+            null,
+            0.5125165463804964,
+            null
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          0,
+          2,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0.5847181191846197,
+          "p90_wait": 2.21735853486922,
+          "balance": 0,
+          "utilization": [
+            null,
+            0.5125165463804964,
+            null
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          0,
+          2,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0.5847181191846197,
+          "p90_wait": 2.21735853486922,
+          "balance": 0,
+          "utilization": [
+            null,
+            0.5125165463804964,
+            null
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          0,
+          2,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0.5847181191846197,
+          "p90_wait": 2.21735853486922,
+          "balance": 0,
+          "utilization": [
+            null,
+            0.5125165463804964,
+            null
+          ]
+        }
+      }
+    },
+    "led-first-and-last | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          0,
+          2,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0.6755503906609696,
+          "p90_wait": 2.4586421223415442,
+          "balance": 0,
+          "utilization": [
+            null,
+            0.5197276033226278,
+            null
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          0,
+          2,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0.6755503906609696,
+          "p90_wait": 2.4586421223415442,
+          "balance": 0,
+          "utilization": [
+            null,
+            0.5197276033226278,
+            null
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          0,
+          2,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0.6755503906609696,
+          "p90_wait": 2.4586421223415442,
+          "balance": 0,
+          "utilization": [
+            null,
+            0.5197276033226278,
+            null
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          0,
+          2,
+          0
+        ],
+        "metrics": {
+          "mean_wait": 0.6755503906609696,
+          "p90_wait": 2.4586421223415442,
+          "balance": 0,
+          "utilization": [
+            null,
+            0.5197276033226278,
+            null
+          ]
+        }
+      }
+    },
+    "exponential-mix | own settings": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 22.460337373796744,
+          "p90_wait": 46.446754833461426,
+          "balance": 0.0899045864961437,
+          "utilization": [
+            0.6722913407421667,
+            0.8286136956889049,
+            0.9115901319531181
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 22.460337373796744,
+          "p90_wait": 46.446754833461426,
+          "balance": 0.0899045864961437,
+          "utilization": [
+            0.6722913407421667,
+            0.8286136956889049,
+            0.9115901319531181
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 22.460337373796744,
+          "p90_wait": 46.446754833461426,
+          "balance": 0.0899045864961437,
+          "utilization": [
+            0.6722913407421667,
+            0.8286136956889049,
+            0.9115901319531181
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 22.460337373796744,
+          "p90_wait": 46.446754833461426,
+          "balance": 0.0899045864961437,
+          "utilization": [
+            0.6722913407421667,
+            0.8286136956889049,
+            0.9115901319531181
+          ]
+        }
+      }
+    },
+    "exponential-mix | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 24.131747636733948,
+          "p90_wait": 48.072998307558265,
+          "balance": 0.07449216793109471,
+          "utilization": [
+            0.6887431470618928,
+            0.8165342583962663,
+            0.8852959761190228
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 24.131747636733948,
+          "p90_wait": 48.072998307558265,
+          "balance": 0.07449216793109471,
+          "utilization": [
+            0.6887431470618928,
+            0.8165342583962663,
+            0.8852959761190228
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 24.131747636733948,
+          "p90_wait": 48.072998307558265,
+          "balance": 0.07449216793109471,
+          "utilization": [
+            0.6887431470618928,
+            0.8165342583962663,
+            0.8852959761190228
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 24.131747636733948,
+          "p90_wait": 48.072998307558265,
+          "balance": 0.07449216793109471,
+          "utilization": [
+            0.6887431470618928,
+            0.8165342583962663,
+            0.8852959761190228
+          ]
+        }
+      }
+    },
+    "shuffled-ids | own settings": {
+      "mean_wait": {
+        "workers": [
+          2,
+          1,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 15.026766381909885,
+          "p90_wait": 34.40177534203133,
+          "balance": 0.1214733816849191,
+          "utilization": [
+            0.6802244800903031,
+            0.9308858565119712,
+            0.6305102610449403
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          1,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 15.026766381909885,
+          "p90_wait": 34.40177534203133,
+          "balance": 0.1214733816849191,
+          "utilization": [
+            0.6802244800903031,
+            0.9308858565119712,
+            0.6305102610449403
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          1,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 15.026766381909885,
+          "p90_wait": 34.40177534203133,
+          "balance": 0.1214733816849191,
+          "utilization": [
+            0.6802244800903031,
+            0.9308858565119712,
+            0.6305102610449403
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          1,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 15.026766381909885,
+          "p90_wait": 34.40177534203133,
+          "balance": 0.1214733816849191,
+          "utilization": [
+            0.6802244800903031,
+            0.9308858565119712,
+            0.6305102610449403
+          ]
+        }
+      }
+    },
+    "shuffled-ids | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          2,
+          1,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 20.628197941353477,
+          "p90_wait": 48.155007522234484,
+          "balance": 0.12051592641690619,
+          "utilization": [
+            0.7031542019777401,
+            0.9260471825396396,
+            0.6095639791997204
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          1,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 20.628197941353477,
+          "p90_wait": 48.155007522234484,
+          "balance": 0.12051592641690619,
+          "utilization": [
+            0.7031542019777401,
+            0.9260471825396396,
+            0.6095639791997204
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          1,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 20.628197941353477,
+          "p90_wait": 48.155007522234484,
+          "balance": 0.12051592641690619,
+          "utilization": [
+            0.7031542019777401,
+            0.9260471825396396,
+            0.6095639791997204
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          1,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 20.628197941353477,
+          "p90_wait": 48.155007522234484,
+          "balance": 0.12051592641690619,
+          "utilization": [
+            0.7031542019777401,
+            0.9260471825396396,
+            0.6095639791997204
+          ]
+        }
+      }
+    },
+    "busy-bursty | own settings": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 125.85030101426132,
+          "p90_wait": 240.30465004706016,
+          "balance": 0.10860277338113591,
+          "utilization": [
+            0.9799185194276692,
+            0.7495372468872681
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 125.85030101426132,
+          "p90_wait": 240.30465004706016,
+          "balance": 0.10860277338113591,
+          "utilization": [
+            0.9799185194276692,
+            0.7495372468872681
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 243.4037931863505,
+          "p90_wait": 461.05120880823625,
+          "balance": 0.04865989333890837,
+          "utilization": [
+            0.8885212009689208,
+            0.9917444226241894
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 125.85030101426132,
+          "p90_wait": 240.30465004706016,
+          "balance": 0.10860277338113591,
+          "utilization": [
+            0.9799185194276692,
+            0.7495372468872681
+          ]
+        }
+      }
+    },
+    "busy-bursty | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 126.75981874132108,
+          "p90_wait": 242.0618692279031,
+          "balance": 0.10886706322801261,
+          "utilization": [
+            0.977715322848764,
+            0.7467734068795868
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 126.75981874132108,
+          "p90_wait": 242.0618692279031,
+          "balance": 0.10886706322801261,
+          "utilization": [
+            0.977715322848764,
+            0.7467734068795868
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 240.95877331837812,
+          "p90_wait": 456.01509208908215,
+          "balance": 0.049055797884161347,
+          "utilization": [
+            0.8855965417233367,
+            0.9896596037445585
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 126.75981874132108,
+          "p90_wait": 242.0618692279031,
+          "balance": 0.10886706322801261,
+          "utilization": [
+            0.977715322848764,
+            0.7467734068795868
+          ]
+        }
+      }
+    },
+    "example: Saturday pantry | own settings": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 14.438528758025512,
+          "p90_wait": 35.116663422708854,
+          "balance": 0.08037857700070282,
+          "utilization": [
+            0.680094055160983,
+            0.827008211940879,
+            0.6594801189839359
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 14.438528758025512,
+          "p90_wait": 35.116663422708854,
+          "balance": 0.08037857700070282,
+          "utilization": [
+            0.680094055160983,
+            0.827008211940879,
+            0.6594801189839359
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 14.438528758025512,
+          "p90_wait": 35.116663422708854,
+          "balance": 0.08037857700070282,
+          "utilization": [
+            0.680094055160983,
+            0.827008211940879,
+            0.6594801189839359
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          3,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 61.42836641578781,
+          "p90_wait": 118.07255875984544,
+          "balance": 0.16494467679548838,
+          "utilization": [
+            0.680094055160983,
+            0.5566521820354811,
+            0.9807225642842228
+          ]
+        }
+      }
+    },
+    "example: Saturday pantry | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 20.621074763498505,
+          "p90_wait": 47.27147100981874,
+          "balance": 0.08554121274896807,
+          "utilization": [
+            0.7316572057768307,
+            0.8575970269981246,
+            0.674397477390573
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 20.621074763498505,
+          "p90_wait": 47.27147100981874,
+          "balance": 0.08554121274896807,
+          "utilization": [
+            0.7316572057768307,
+            0.8575970269981246,
+            0.674397477390573
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 20.621074763498505,
+          "p90_wait": 47.27147100981874,
+          "balance": 0.08554121274896807,
+          "utilization": [
+            0.7316572057768307,
+            0.8575970269981246,
+            0.674397477390573
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          3,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 71.14946773416794,
+          "p90_wait": 140.07103333530466,
+          "balance": 0.1535201682207214,
+          "utilization": [
+            0.7316572057768307,
+            0.5943073318168459,
+            0.9867055308770437
+          ]
+        }
+      }
+    },
+    "example: Tuesday mobile pantry | own settings": {
+      "mean_wait": {
+        "workers": [
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 0.6294377166042245,
+          "p90_wait": 2.1661654540259008,
+          "balance": 0.08641958562846896,
+          "utilization": [
+            0.4285003840632477,
+            0.604903624540337
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 0.6294377166042245,
+          "p90_wait": 2.1661654540259008,
+          "balance": 0.08641958562846896,
+          "utilization": [
+            0.4285003840632477,
+            0.604903624540337
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 0.6294377166042245,
+          "p90_wait": 2.1661654540259008,
+          "balance": 0.08641958562846896,
+          "utilization": [
+            0.4285003840632477,
+            0.604903624540337
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          3,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 5.386065174803807,
+          "p90_wait": 13.476964355170495,
+          "balance": 0.2888734172267043,
+          "utilization": [
+            0.28587723363798107,
+            0.8755376273542627
+          ]
+        }
+      }
+    },
+    "example: Tuesday mobile pantry | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 0.8364803831978934,
+          "p90_wait": 2.613457345944539,
+          "balance": 0.09142585237585829,
+          "utilization": [
+            0.4467753007920375,
+            0.6333975404752659
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 0.8364803831978934,
+          "p90_wait": 2.613457345944539,
+          "balance": 0.09142585237585829,
+          "utilization": [
+            0.4467753007920375,
+            0.6333975404752659
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          2,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 0.8364803831978934,
+          "p90_wait": 2.613457345944539,
+          "balance": 0.09142585237585829,
+          "utilization": [
+            0.4467753007920375,
+            0.6333975404752659
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          3,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 8.24364539299923,
+          "p90_wait": 19.061114778022954,
+          "balance": 0.29269716406595647,
+          "utilization": [
+            0.29837632312971246,
+            0.8958419073974502
+          ]
+        }
+      }
+    },
+    "example: Free clinic evening hours | own settings": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 14.692925410052581,
+          "p90_wait": 37.60137505935293,
+          "balance": 0.15835559926786233,
+          "utilization": [
+            0.48941385102838436,
+            0.4794058621715394,
+            0.8039933688966637
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 19.089942102500284,
+          "p90_wait": 45.01283745632435,
+          "balance": 0.14535913633239914,
+          "utilization": [
+            0.48941385102838436,
+            0.8673686496246065,
+            0.5197546664587712
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 19.089942102500284,
+          "p90_wait": 45.01283745632435,
+          "balance": 0.14535913633239914,
+          "utilization": [
+            0.48941385102838436,
+            0.8673686496246065,
+            0.5197546664587712
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          1,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 21.783586268630156,
+          "p90_wait": 50.49693898060724,
+          "balance": 0.2765561865667637,
+          "utilization": [
+            0.24741564901033367,
+            0.8681577859161321,
+            0.7708525760644082
+          ]
+        }
+      }
+    },
+    "example: Free clinic evening hours | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 20.704909732783197,
+          "p90_wait": 49.887774770631225,
+          "balance": 0.14882909429358565,
+          "utilization": [
+            0.5439347071229645,
+            0.5275919431199356,
+            0.8337302182606692
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 20.704909732783197,
+          "p90_wait": 49.887774770631225,
+          "balance": 0.14882909429358565,
+          "utilization": [
+            0.5439347071229645,
+            0.5275919431199356,
+            0.8337302182606692
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 20.704909732783197,
+          "p90_wait": 49.887774770631225,
+          "balance": 0.14882909429358565,
+          "utilization": [
+            0.5439347071229645,
+            0.5275919431199356,
+            0.8337302182606692
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          1,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 36.46972834834995,
+          "p90_wait": 79.80699753844297,
+          "balance": 0.25900453503150966,
+          "utilization": [
+            0.27225362091222927,
+            0.8674731142102752,
+            0.7501388210638009
+          ]
+        }
+      }
+    },
+    "example: Senior box day | own settings": {
+      "mean_wait": {
+        "workers": [
+          1,
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 16.576954165746585,
+          "p90_wait": 38.89718236919728,
+          "balance": 0.1317662864007443,
+          "utilization": [
+            0.6812313667628469,
+            0.9310593798702042,
+            0.6015413795428585
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 16.576954165746585,
+          "p90_wait": 38.89718236919728,
+          "balance": 0.1317662864007443,
+          "utilization": [
+            0.6812313667628469,
+            0.9310593798702042,
+            0.6015413795428585
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 16.576954165746585,
+          "p90_wait": 38.89718236919728,
+          "balance": 0.1317662864007443,
+          "utilization": [
+            0.6812313667628469,
+            0.9310593798702042,
+            0.6015413795428585
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          3,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 98.00212785141046,
+          "p90_wait": 190.93650632663784,
+          "balance": 0.2653871359651238,
+          "utilization": [
+            0.6812313667628469,
+            0.33817056764486003,
+            0.995206659971404
+          ]
+        }
+      }
+    },
+    "example: Senior box day | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1,
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 25.386734084481958,
+          "p90_wait": 56.12407398700017,
+          "balance": 0.14471960563103134,
+          "utilization": [
+            0.744277506508334,
+            0.9664678619351628,
+            0.6048282122323453
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 25.386734084481958,
+          "p90_wait": 56.12407398700017,
+          "balance": 0.14471960563103134,
+          "utilization": [
+            0.744277506508334,
+            0.9664678619351628,
+            0.6048282122323453
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 25.386734084481958,
+          "p90_wait": 56.12407398700017,
+          "balance": 0.14471960563103134,
+          "utilization": [
+            0.744277506508334,
+            0.9664678619351628,
+            0.6048282122323453
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          1,
+          3,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 111.07466350161616,
+          "p90_wait": 218.8142342387664,
+          "balance": 0.2603691271883663,
+          "utilization": [
+            0.744277506508334,
+            0.36603513110376984,
+            0.9954221921693633
+          ]
+        }
+      }
+    },
+    "example: Back-to-school drive | own settings": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 23.604397364919482,
+          "p90_wait": 52.68178890809929,
+          "balance": 0.1142825948477078,
+          "utilization": [
+            0.8947732142722891,
+            0.59155929985781,
+            0.7356389852992123
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 23.604397364919482,
+          "p90_wait": 52.68178890809929,
+          "balance": 0.1142825948477078,
+          "utilization": [
+            0.8947732142722891,
+            0.59155929985781,
+            0.7356389852992123
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 23.604397364919482,
+          "p90_wait": 52.68178890809929,
+          "balance": 0.1142825948477078,
+          "utilization": [
+            0.8947732142722891,
+            0.59155929985781,
+            0.7356389852992123
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 98.22650036909778,
+          "p90_wait": 184.196790695469,
+          "balance": 0.1922636295710024,
+          "utilization": [
+            0.4627793365436828,
+            0.6113434432770577,
+            0.9857310633500941
+          ]
+        }
+      }
+    },
+    "example: Back-to-school drive | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 28.096061483729095,
+          "p90_wait": 60.260490455650086,
+          "balance": 0.11881198385142622,
+          "utilization": [
+            0.9300029392668165,
+            0.6116913673550941,
+            0.7493031623497225
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 28.096061483729095,
+          "p90_wait": 60.260490455650086,
+          "balance": 0.11881198385142622,
+          "utilization": [
+            0.9300029392668165,
+            0.6116913673550941,
+            0.7493031623497225
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 28.096061483729095,
+          "p90_wait": 60.260490455650086,
+          "balance": 0.11881198385142622,
+          "utilization": [
+            0.9300029392668165,
+            0.6116913673550941,
+            0.7493031623497225
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 107.0925419861878,
+          "p90_wait": 205.89044445276522,
+          "balance": 0.18783311018945859,
+          "utilization": [
+            0.4835236152384387,
+            0.6363122215069221,
+            0.9922090560247373
+          ]
+        }
+      }
+    },
+    "example: Thanksgiving turkey giveaway | own settings": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 23.82870311385419,
+          "p90_wait": 52.34776882922935,
+          "balance": 0.1283058910135585,
+          "utilization": [
+            0.9182660933498695,
+            0.6795495486234324,
+            0.5693257289379158
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 23.82870311385419,
+          "p90_wait": 52.34776882922935,
+          "balance": 0.1283058910135585,
+          "utilization": [
+            0.9182660933498695,
+            0.6795495486234324,
+            0.5693257289379158
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 23.82870311385419,
+          "p90_wait": 52.34776882922935,
+          "balance": 0.1283058910135585,
+          "utilization": [
+            0.9182660933498695,
+            0.6795495486234324,
+            0.5693257289379158
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 46.86093011831247,
+          "p90_wait": 95.07619852900146,
+          "balance": 0.16788130737826673,
+          "utilization": [
+            0.5161344184648358,
+            0.7576173116585438,
+            0.9529066373365356
+          ]
+        }
+      }
+    },
+    "example: Thanksgiving turkey giveaway | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 22.51193998869129,
+          "p90_wait": 48.683044912803666,
+          "balance": 0.13285014870490133,
+          "utilization": [
+            0.9355380170965274,
+            0.6940172771926252,
+            0.5734203726046204
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 22.51193998869129,
+          "p90_wait": 48.683044912803666,
+          "balance": 0.13285014870490133,
+          "utilization": [
+            0.9355380170965274,
+            0.6940172771926252,
+            0.5734203726046204
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 22.51193998869129,
+          "p90_wait": 48.683044912803666,
+          "balance": 0.13285014870490133,
+          "utilization": [
+            0.9355380170965274,
+            0.6940172771926252,
+            0.5734203726046204
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          2,
+          1
+        ],
+        "metrics": {
+          "mean_wait": 44.567650218847724,
+          "p90_wait": 95.58812329884526,
+          "balance": 0.1719609351142703,
+          "utilization": [
+            0.5192235422756618,
+            0.7715677850547238,
+            0.9621829350311139
+          ]
+        }
+      }
+    },
+    "example: Wednesday produce market | own settings": {
+      "mean_wait": {
+        "workers": [
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 2.5352048225513677,
+          "p90_wait": 6.845708765241483,
+          "balance": 0.02689579576470042,
+          "utilization": [
+            0.6245500719405976,
+            0.6709968436122631
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 2.5352048225513677,
+          "p90_wait": 6.845708765241483,
+          "balance": 0.02689579576470042,
+          "utilization": [
+            0.6245500719405976,
+            0.6709968436122631
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 2.5352048225513677,
+          "p90_wait": 6.845708765241483,
+          "balance": 0.02689579576470042,
+          "utilization": [
+            0.6245500719405976,
+            0.6709968436122631
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 14.16143892593308,
+          "p90_wait": 33.80388965479082,
+          "balance": 0.29796487765455804,
+          "utilization": [
+            0.3143017554515981,
+            0.9102315107607144
+          ]
+        }
+      }
+    },
+    "example: Wednesday produce market | seed 1234, 10 reps": {
+      "mean_wait": {
+        "workers": [
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 3.375932563050721,
+          "p90_wait": 8.94042926839171,
+          "balance": 0.03374589808121945,
+          "utilization": [
+            0.6473064185212039,
+            0.7122900328234886
+          ]
+        }
+      },
+      "p90_wait": {
+        "workers": [
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 3.375932563050721,
+          "p90_wait": 8.94042926839171,
+          "balance": 0.03374589808121945,
+          "utilization": [
+            0.6473064185212039,
+            0.7122900328234886
+          ]
+        }
+      },
+      "balance": {
+        "workers": [
+          1,
+          3
+        ],
+        "metrics": {
+          "mean_wait": 3.375932563050721,
+          "p90_wait": 8.94042926839171,
+          "balance": 0.03374589808121945,
+          "utilization": [
+            0.6473064185212039,
+            0.7122900328234886
+          ]
+        }
+      },
+      "current": {
+        "workers": [
+          2,
+          2
+        ],
+        "metrics": {
+          "mean_wait": 19.35056800048812,
+          "p90_wait": 41.2605950827824,
+          "balance": 0.3006649262600996,
+          "utilization": [
+            0.3273373209584081,
+            0.9286671734786074
+          ]
+        }
+      }
+    }
+  }
+}
