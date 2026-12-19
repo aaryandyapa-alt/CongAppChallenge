@@ -21,16 +21,16 @@ export const DISTRIBUTION_OPTIONS = [
 ];
 
 /**
- * One station, in visiting order. index is its position (0 is the first station).
+ * One station's boxes. id is its key in form.stations (like "s2").
  * Workers only show for staffed stations; customer-led stations are stored as workers: 0.
  */
-export default function StationPage({ draft, errors, edit_field, index })
+export default function StationPage({ draft, errors, edit_field, id })
 {
     const { STARRED_BOX } = useTheme();
     const styles = useThemedStyles(make_styles);
-    const s = draft.form.stations[index];
+    const s = draft.form.stations[id];
     const pro = draft.mode === "pro";
-    const p = `stations.${index}.`;
+    const p = `stations.${id}.`;
     const status = (name) => field_status(draft, errors, p + name);
     const edit = (name, v) => edit_field(p + name, v);
 

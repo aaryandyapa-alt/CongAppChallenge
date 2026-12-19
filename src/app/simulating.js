@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import GlowBackground from "../components/GlowBackground.js";
 import LoadingScreen from "../components/LoadingScreen.js";
 import PrimaryButton from "../components/PrimaryButton.js";
+import { station_list } from "../lib/flow.js";
 import start_run from "../lib/start_run.js";
 import { useDraftRun } from "../state/DraftRunContext.js";
 import { FONTS, RADIUS } from "../components/theme.js";
@@ -137,7 +138,7 @@ export default function SimulatingScreen()
                 progress={update?.fraction ?? 0}
                 status={stage.title}
                 status_detail={stage_detail}
-                note={trying_text(update, draft.form.stations)}
+                note={trying_text(update, station_list(draft.form))}
                 footer="This can take a minute on some phones, so please keep the app open."
             />
         </>

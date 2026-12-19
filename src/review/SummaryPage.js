@@ -3,6 +3,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import PathDiagram, { variance_text } from "../components/PathDiagram.js";
 import { format_time } from "../components/TimeInput.js";
+import { flow_order } from "../lib/flow.js";
 import { check_overload } from "../lib/form_checks.js";
 import { total_workers } from "../lib/form_to_schema.js";
 import { FONTS, RADIUS } from "../components/theme.js";
@@ -37,7 +38,7 @@ function Fact({ icon, text })
  * The Start simulation button is in review.js's bottom bar.
  * The saved-run screen reuses this with saved = true, which leaves out the warning about the simulation to come.
  */
-export default function SummaryPage({ draft, errors, station_count, saved = false })
+export default function SummaryPage({ draft, errors, saved = false })
 {
     const { COLORS } = useTheme();
     const styles = useThemedStyles(make_styles);
@@ -47,7 +48,8 @@ export default function SummaryPage({ draft, errors, station_count, saved = fals
     const total = total_workers(draft.form);
     const overload = saved ? null : check_overload(draft.form);
 
-    const diagram = stations.slice(0, station_count).map((s) => ({
+    // TEMPORARY until step 3 of the branching plan: the stations as one line, in the order customers meet them
+    const diagram = flow_order(draft.form).map((id) => stations[id]).map((s) => ({
         name: or_dash(s.name),
         workers: s.customer_led ? 0 : or_dash(s.workers),
         minutes: or_dash(s.minutes),

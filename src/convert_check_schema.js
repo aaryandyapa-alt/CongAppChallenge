@@ -224,7 +224,7 @@ export default function convert_check_schema(schema)
 
 // how far a station's percentages may be from 100 and still count as 100 (typed decimals like 33.3 + 33.3 + 33.4
 // don't add up exactly in floating point)
-const PERCENT_TOLERANCE = 1e-6;
+export const PERCENT_TOLERANCE = 1e-6;
 
 /**
  * Checks a graph run's station ids and routes, adding a message to errors for each problem.
