@@ -10,10 +10,9 @@ import HomeButton from "../components/HomeButton.js";
 import PrimaryButton from "../components/PrimaryButton.js";
 import ProgressCircles from "../components/ProgressCircles.js";
 import { BackButton } from "../components/RoundButton.js";
-import { flow_order } from "../lib/flow.js";
-import { has_errors } from "../lib/form_checks.js";
-import ArrivalsPage from "../review/ArrivalsPage.js";
-import BasicsPage from "../review/BasicsPage.js";
+import { build_pages, page_status } from "../lib/review_pages.js";
+import DayPage from "../review/DayPage.js";
+import FlowPage from "../review/FlowPage.js";
 import SimSettingsPage from "../review/SimSettingsPage.js";
 import StationPage from "../review/StationPage.js";
 import SummaryPage from "../review/SummaryPage.js";
@@ -21,24 +20,6 @@ import { useDraftRun } from "../state/DraftRunContext.js";
 import { useSettings } from "../state/SettingsContext.js";
 import { FONTS, RADIUS } from "../components/theme.js";
 import { useThemedStyles } from "../components/ThemeContext.js";
-
-// the review pages in order; prefixes are the starts of the form paths on that page
-// (TEMPORARY until the review is restructured in step 3 of the branching plan: one page per station, in the order
-// customers meet them, and the station count on the Basics page)
-function build_pages(draft)
-{
-    const ids = flow_order(draft.form);
-    const n = ids.length;
-    const pages = [
-        { name: "Establishment basics", kind: "basics", prefixes: ["basics.", "flow.stations"] },
-        { name: "Arrivals", kind: "arrivals", prefixes: ["arrivals."] },
-    ];
-    ids.forEach((id, i) => pages.push({ name: `Station ${i + 1} of ${n}`, kind: "station", prefixes: [`stations.${id}.`], id: id }));
-    if (draft.mode === "pro")
-        pages.push({ name: "Simulation settings", kind: "sim", prefixes: ["sim."] });
-    pages.push({ name: "Summary", kind: "summary" });
-    return pages;
-}
 
 /**
  * The paginated review screens, opened from src/app/intro.js. Every Simple path ends here, and Pro uses the same screens.
@@ -68,23 +49,15 @@ export default function ReviewScreen()
     const is_last = current === pages.length - 1;
     const can_simulate = Object.keys(errors).length === 0;
 
-    const circles = pages.map((p) =>
-    {
-        if (!p.prefixes)
-            return { name: p.name, status: null };
-        if (p.prefixes.some((prefix) => has_errors(errors, prefix)))
-            return { name: p.name, status: "error" };
-        const starred = Object.keys(draft.starred).some((path) => p.prefixes.some((prefix) => path.startsWith(prefix)));
-        return { name: p.name, status: starred ? "starred" : null };
-    });
+    const circles = pages.map((p) => ({ name: p.name, status: page_status(p, errors, draft.starred) }));
 
     const props = { draft: draft, errors: errors, edit_field: edit_field };
     const is_ai_filled = draft.start_state === "ai-full" || draft.start_state === "ai-partial";
     let content;
-    if (page.kind === "basics")
-        content = <BasicsPage {...props} />;
-    else if (page.kind === "arrivals")
-        content = <ArrivalsPage {...props} />;
+    if (page.kind === "day")
+        content = <DayPage {...props} />;
+    else if (page.kind === "flow")
+        content = <FlowPage {...props} on_open={(id) => go_to_page(pages.findIndex((p) => p.id === id))} />;
     else if (page.kind === "station")
         content = <StationPage {...props} id={page.id} />;
     else if (page.kind === "sim")
@@ -147,8 +120,8 @@ export default function ReviewScreen()
                     >
                         {/* the reminder only shows on field pages of runs the AI filled in */}
                         {is_ai_filled && page.kind !== "summary" ? <AiReminder /> : null}
-                        {/* the fields sit on one glass card; the Summary has its own cards */}
-                        {page.kind === "summary" ? content : <View style={styles.card}>{content}</View>}
+                        {/* the fields sit on one glass card; Your flow and the Summary have their own cards */}
+                        {page.kind === "summary" || page.kind === "flow" ? content : <View style={styles.card}>{content}</View>}
                     </ScrollView>
                     {bar_above_keyboard ? bar : null}
                 </View>

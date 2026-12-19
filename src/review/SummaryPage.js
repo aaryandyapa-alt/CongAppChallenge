@@ -1,9 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
-import PathDiagram, { variance_text } from "../components/PathDiagram.js";
 import { format_time } from "../components/TimeInput.js";
-import { flow_order } from "../lib/flow.js";
+import FlowPreview from "../flow/FlowPreview.js";
 import { check_overload } from "../lib/form_checks.js";
 import { total_workers } from "../lib/form_to_schema.js";
 import { FONTS, RADIUS } from "../components/theme.js";
@@ -34,7 +33,7 @@ function Fact({ icon, text })
 }
 
 /**
- * The run at a glance before simulating: hours, arrivals, and the path through the stations.
+ * The run at a glance before simulating: hours, arrivals, and the stations and routes.
  * The Start simulation button is in review.js's bottom bar.
  * The saved-run screen reuses this with saved = true, which leaves out the warning about the simulation to come.
  */
@@ -42,19 +41,10 @@ export default function SummaryPage({ draft, errors, saved = false })
 {
     const { COLORS } = useTheme();
     const styles = useThemedStyles(make_styles);
-    const { basics, arrivals, stations } = draft.form;
-    const pro = draft.mode === "pro";
+    const { basics, arrivals } = draft.form;
     const problem_count = Object.keys(errors).length;
     const total = total_workers(draft.form);
     const overload = saved ? null : check_overload(draft.form);
-
-    // TEMPORARY until step 3 of the branching plan: the stations as one line, in the order customers meet them
-    const diagram = flow_order(draft.form).map((id) => stations[id]).map((s) => ({
-        name: or_dash(s.name),
-        workers: s.customer_led ? 0 : or_dash(s.workers),
-        minutes: or_dash(s.minutes),
-        variance: variance_text(s, pro),
-    }));
 
     return (
         <>
@@ -86,8 +76,8 @@ export default function SummaryPage({ draft, errors, saved = false })
                 </View>
             ) : null}
 
-            <Text style={styles.heading}>The path each person takes</Text>
-            <PathDiagram stations={diagram} />
+            <Text style={styles.heading}>The paths people take</Text>
+            <FlowPreview form={draft.form} errors={errors} starred={draft.starred ?? {}} />
 
             {problem_count > 0 ? (
                 <Text style={styles.problems} accessibilityLiveRegion="polite">
@@ -107,7 +97,7 @@ const make_styles = ({ COLORS, EYEBROW, CARD_SHADOW }) => StyleSheet.create({
     fact_row: { flexDirection: "row", alignItems: "center", gap: 12 },
     fact_icon: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.accent_tint },
     fact: { flex: 1, fontFamily: FONTS.semibold, fontSize: 16, lineHeight: 22, color: COLORS.text },
-    heading: { ...EYEBROW, paddingHorizontal: 4, marginBottom: 4 },
+    heading: { ...EYEBROW, paddingHorizontal: 4, marginBottom: 10 },
     warning: { padding: 18, gap: 6, marginBottom: 22, borderRadius: RADIUS.card, borderWidth: 1.5, borderColor: COLORS.starred, backgroundColor: COLORS.starred_light },
     warning_title: { fontSize: 17, fontFamily: FONTS.bold, color: COLORS.warning_text },
     warning_text: { fontFamily: FONTS.regular, fontSize: 16, lineHeight: 22, color: COLORS.text },

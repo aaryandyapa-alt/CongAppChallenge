@@ -108,6 +108,62 @@ function stations_in_loops(form)
     return in_loop;
 }
 
+// the kinds of station problems, in the order they're listed
+const NODE_KINDS = ["out", "sum", "reach", "loop"];
+
+// a station's name for lists, or a stand-in while it's blank
+export function station_label(form, id)
+{
+    if (id === ENTRANCE)
+        return "Entrance";
+    if (id === EXIT)
+        return "Exit";
+    const name = form.stations[id]?.name?.trim();
+    return name ? name : "Unnamed station";
+}
+
+/**
+ * The "Things to check" list on the Your flow page: every problem with the flow and its stations, then every
+ * station with values the AI guessed. Problems with boxes (a station's own, or its routes' percentages) are counted
+ * rather than listed, since they show under their boxes.
+ *
+ * @param {object} form - The form.
+ * @param {object} errors - From check_form.
+ * @param {object} starred - The draft's starred paths.
+ * @param {string[]} order - The station ids in the order to list them (flow_order).
+ * @returns {{id: string|null, label: string, kind: "error"|"starred", text: string}[]} id is the station (or "entrance")
+ *     to open; null for a problem with the whole flow.
+ */
+export function check_items(form, errors, starred, order)
+{
+    const items = [];
+    if (errors["flow.stations"])
+        items.push({ id: null, label: "Stations", kind: "error", text: errors["flow.stations"] });
+
+    const count = (map, prefixes) => Object.keys(map).filter((path) => prefixes.some((p) => path.startsWith(p))).length;
+    const nodes = [ENTRANCE, ...order];
+    for (const id of nodes)
+    {
+        const label = station_label(form, id);
+        for (const kind of NODE_KINDS)
+        {
+            const text = errors[`flow.${id}.${kind}`];
+            if (text)
+                items.push({ id: id, label: label, kind: "error", text: text });
+        }
+        const boxes = count(errors, [`stations.${id}.`, `routes.${id}.`]);
+        if (boxes > 0)
+            items.push({ id: id, label: label, kind: "error", text: boxes === 1 ? "1 box needs fixing" : `${boxes} boxes need fixing` });
+    }
+    for (const id of order)
+    {
+        const stars = count(starred, [`stations.${id}.`]);
+        if (stars > 0)
+            items.push({ id: id, label: station_label(form, id), kind: "starred", text: stars === 1 ? "1 value the AI guessed" : `${stars} values the AI guessed` });
+    }
+    return items;
+}
+
 /**
  * True if the flow has any problem (of any kind above).
  */

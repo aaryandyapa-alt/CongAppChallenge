@@ -25,7 +25,7 @@ export function sample_name()
  *   blank   - fields left empty, so they show red until they're filled in
  *   hints   - a callout with an arrow above each of those fields (components/StarredField.js), shown until it's dealt with:
  *             an amber one until its star is cleared, a red one until its problem is fixed
- * Spread over the first three review pages (Basics, Arrivals, Station 1), so one shows up on the very first page.
+ * Spread over the review pages (Your day, then Station 1), so one shows up on the very first page.
  * Settings > Developer > Screenshot run loads the same practice spots without the hints, for taking screenshots.
  */
 export const SAMPLE_PRACTICE = {
