@@ -29,7 +29,7 @@ export function sample_name()
  * Settings > Developer > Screenshot run loads the same practice spots without the hints, for taking screenshots.
  */
 export const SAMPLE_PRACTICE = {
-    starred: ["basics.open_time", "arrivals.burst_level", "stations.0.workers"],
+    starred: ["basics.open_time", "arrivals.burst_level", "stations.s1.workers"],
     blank: ["arrivals.per_hour"],
     hints: {
         "basics.open_time": {
@@ -44,7 +44,7 @@ export const SAMPLE_PRACTICE = {
             kind: "amber",
             text: "★ Another guess. For lists like this, open it and pick an option, even the same one, to confirm it.",
         },
-        "stations.0.workers": {
+        "stations.s1.workers": {
             kind: "amber",
             text: "★ Is 1 worker at Intake right? Retype the number to confirm it, or change it. (Keep it at 1 to see the biggest improvement.)",
         },

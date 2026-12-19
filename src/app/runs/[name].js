@@ -83,7 +83,7 @@ export default function SavedRunScreen()
                     ))}
                 </View>
                 {/* the same summary the user saw before simulating; a saved run has no problems to show */}
-                <SummaryPage draft={{ form: form, mode: mode }} errors={{}} station_count={form.stations.length} saved />
+                <SummaryPage draft={{ form: form, mode: mode }} errors={{}} saved />
             </ScrollView>
 
             <BottomBar on_height={set_bar_height}>

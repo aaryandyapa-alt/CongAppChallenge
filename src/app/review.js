@@ -10,7 +10,8 @@ import HomeButton from "../components/HomeButton.js";
 import PrimaryButton from "../components/PrimaryButton.js";
 import ProgressCircles from "../components/ProgressCircles.js";
 import { BackButton } from "../components/RoundButton.js";
-import { has_errors, MAX_STATIONS } from "../lib/form_checks.js";
+import { flow_order } from "../lib/flow.js";
+import { has_errors } from "../lib/form_checks.js";
 import ArrivalsPage from "../review/ArrivalsPage.js";
 import BasicsPage from "../review/BasicsPage.js";
 import SimSettingsPage from "../review/SimSettingsPage.js";
@@ -21,24 +22,20 @@ import { useSettings } from "../state/SettingsContext.js";
 import { FONTS, RADIUS } from "../components/theme.js";
 import { useThemedStyles } from "../components/ThemeContext.js";
 
-// how many station pages to show; none while the count is blank or not a whole number
-function shown_station_count(count)
-{
-    return Number.isInteger(count) && count > 0 ? Math.min(count, MAX_STATIONS) : 0;
-}
-
-// the review pages in order; prefix is the start of the form paths on that page
+// the review pages in order; prefixes are the starts of the form paths on that page
+// (TEMPORARY until the review is restructured in step 3 of the branching plan: one page per station, in the order
+// customers meet them, and the station count on the Basics page)
 function build_pages(draft)
 {
-    const n = shown_station_count(draft.form.basics.station_count);
+    const ids = flow_order(draft.form);
+    const n = ids.length;
     const pages = [
-        { name: "Establishment basics", kind: "basics", prefix: "basics." },
-        { name: "Arrivals", kind: "arrivals", prefix: "arrivals." },
+        { name: "Establishment basics", kind: "basics", prefixes: ["basics.", "flow.stations"] },
+        { name: "Arrivals", kind: "arrivals", prefixes: ["arrivals."] },
     ];
-    for (let i=0; i<n; i++)
-        pages.push({ name: `Station ${i + 1} of ${n}`, kind: "station", prefix: `stations.${i}.`, index: i });
+    ids.forEach((id, i) => pages.push({ name: `Station ${i + 1} of ${n}`, kind: "station", prefixes: [`stations.${id}.`], id: id }));
     if (draft.mode === "pro")
-        pages.push({ name: "Simulation settings", kind: "sim", prefix: "sim." });
+        pages.push({ name: "Simulation settings", kind: "sim", prefixes: ["sim."] });
     pages.push({ name: "Summary", kind: "summary" });
     return pages;
 }
@@ -73,11 +70,11 @@ export default function ReviewScreen()
 
     const circles = pages.map((p) =>
     {
-        if (!p.prefix)
+        if (!p.prefixes)
             return { name: p.name, status: null };
-        if (has_errors(errors, p.prefix))
+        if (p.prefixes.some((prefix) => has_errors(errors, prefix)))
             return { name: p.name, status: "error" };
-        const starred = Object.keys(draft.starred).some((path) => path.startsWith(p.prefix));
+        const starred = Object.keys(draft.starred).some((path) => p.prefixes.some((prefix) => path.startsWith(prefix)));
         return { name: p.name, status: starred ? "starred" : null };
     });
 
@@ -89,11 +86,11 @@ export default function ReviewScreen()
     else if (page.kind === "arrivals")
         content = <ArrivalsPage {...props} />;
     else if (page.kind === "station")
-        content = <StationPage {...props} index={page.index} />;
+        content = <StationPage {...props} id={page.id} />;
     else if (page.kind === "sim")
         content = <SimSettingsPage {...props} />;
     else
-        content = <SummaryPage draft={draft} errors={errors} station_count={shown_station_count(draft.form.basics.station_count)} />;
+        content = <SummaryPage draft={draft} errors={errors} />;
 
     function press_button()
     {

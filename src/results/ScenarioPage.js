@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import PathDiagram, { variance_text } from "../components/PathDiagram.js";
+import { station_list } from "../lib/flow.js";
 import { BALANCE_EXPLAINED, compared_with_current, measures, scenario_sentence, TITLES } from "../lib/result_sentences.js";
 import { CENTERED_TEXT, FONTS, RADIUS } from "../components/theme.js";
 import { useThemedStyles } from "../components/ThemeContext.js";
@@ -23,7 +24,8 @@ export default function ScenarioPage({ scenario_key, output, form, pro })
     const headline_key = scenario_key === "current" ? "mean_wait" : scenario_key;
     const others = Object.keys(all).filter((k) => k !== headline_key);
 
-    const diagram = form.stations.map((s, i) => ({
+    // in list order, which the results' workers and utilization follow
+    const diagram = station_list(form).map((s, i) => ({
         name: s.name,
         workers: scenario["workers"][i],
         minutes: s.minutes,
