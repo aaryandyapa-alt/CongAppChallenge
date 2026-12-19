@@ -30,7 +30,12 @@ function gather_waits(customers)
     {
         let wait = 0;
         for (let station of Object.values(customer.service_times))
+        {
+            // stations on another route were never visited (all their times are null)
+            if (station["start"] === null)
+                continue;
             wait += station["start"] - station["queue"];
+        }
         output.push(wait);
     }
     return output;
