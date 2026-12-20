@@ -5,6 +5,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import NumberInput from "../components/NumberInput.js";
 import ChoiceMenu from "../components/ChoiceMenu.js";
 import RoundButton from "../components/RoundButton.js";
+import { StarredContext } from "../components/StarredField.js";
 import { ENTRANCE, insert_choices, route_balance, route_sources, route_targets, routes_in, routes_out } from "../lib/flow.js";
 import { station_label } from "../lib/flow_checks.js";
 import { useKeyboardHeight } from "../lib/keyboard.js";
@@ -24,7 +25,7 @@ const tidy = (v) => Number(v.toFixed(3));
  *
  *   - a red box at the top with its route and connection problems as short headings, plus "N boxes below need
  *     fixing" when boxes have problems (those messages show under their boxes, as on the review pages)
- *   - the station's own boxes (the same ones as the old station pages: name, type, workers, minutes, spread)
+ *   - the station's own boxes (StationPage: name, type, workers, minutes, spread)
  *   - where people go next: one row per route, with its percentage when there's a choice, a line saying how much is
  *     left to place (or how many too many) while they don't add up, and buttons to add a route to each station it can lead to
  *   - where people come from, with buttons to add a route from each station that can lead here
@@ -61,6 +62,10 @@ export default function StationSheet({ id, on_close })
         const sources = is_entrance ? [] : route_sources(form, id);
         // routes this station could be put on, as on the map by dropping it on a line
         const between = is_entrance ? [] : insert_choices(form, id);
+
+        // percentages the AI guessed (amber until they're set)
+        const guessed = (to) => !!draft.starred[`routes.${id}.${to}`];
+        const any_guessed = choice && out.some(([to]) => guessed(to));
 
         // only when the percentages are off; nothing shows once they add up
         let balance = null;
@@ -104,14 +109,16 @@ export default function StationSheet({ id, on_close })
                                     <RoutePill label={name} icon="arrow-forward" />
                                 </View>
                                 {choice ? (
-                                    <NumberInput
-                                        label={`Percent of people going to ${name}`}
-                                        suffix="%"
-                                        value={p}
-                                        on_change={(v) => edit_field(`routes.${id}.${to}`, v)}
-                                        on_focus={() => fill_route(id, to)}
-                                        has_error={!!error}
-                                    />
+                                    <StarredContext value={guessed(to)}>
+                                        <NumberInput
+                                            label={`Percent of people going to ${name}${guessed(to) ? ", guessed by the AI, please check it" : ""}`}
+                                            suffix="%"
+                                            value={p}
+                                            on_change={(v) => edit_field(`routes.${id}.${to}`, v)}
+                                            on_focus={() => fill_route(id, to)}
+                                            has_error={!!error}
+                                        />
+                                    </StarredContext>
                                 ) : (
                                     <Text style={styles.everyone}>Everyone</Text>
                                 )}
@@ -122,6 +129,12 @@ export default function StationSheet({ id, on_close })
                     );
                 })}
                 {balance ? <Text style={styles.balance} accessibilityLiveRegion="polite">{balance}</Text> : null}
+                {any_guessed ? (
+                    <Text style={styles.guessed}>
+                        <Text style={styles.star}>★ </Text>
+                        The AI guessed the amber percentages. Please check them.
+                    </Text>
+                ) : null}
 
                 {targets.length > 0 ? (
                     <View style={styles.menu}>
@@ -287,4 +300,6 @@ const make_styles = ({ COLORS, EYEBROW, PANEL_SHADOW }) => StyleSheet.create({
     everyone: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.text_muted },
     error: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.error, marginTop: 6 },
     balance: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.error, marginBottom: 8 },
+    guessed: { fontFamily: FONTS.medium, fontSize: 15, lineHeight: 21, color: COLORS.warning_text, marginBottom: 8 },
+    star: { color: COLORS.starred },
 });

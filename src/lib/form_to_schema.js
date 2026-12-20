@@ -147,6 +147,40 @@ function nearest_level(v, levels)
 const is_blank = (v) => v === null || v === undefined;
 
 /**
+ * A station's routes out (to -> percent, changed in place) where the AI gave no percent for some: they share what's
+ * left of 100 evenly (whole numbers when it's a whole number, the first ones taking any remainder) and are starred
+ * as guesses. If nothing is left they stay blank, so they show as needing a number. A single blank route is everyone.
+ */
+function share_out_blanks(out, from, starred)
+{
+    const blanks = Object.keys(out).filter((to) => is_blank(out[to]));
+    if (blanks.length === 0)
+        return;
+    if (Object.keys(out).length === 1)
+    {
+        out[blanks[0]] = 100;
+        return;
+    }
+    let used = 0;
+    for (const p of Object.values(out))
+        used += Number.isFinite(p) ? p : 0;
+    const left = Number((100 - used).toFixed(6));
+    const k = blanks.length;
+    if (left >= k)
+    {
+        if (Number.isInteger(left))
+            blanks.forEach((to, i) => { out[to] = Math.floor(left / k) + (i < left % k ? 1 : 0); });
+        else
+        {
+            const share = Number((left / k).toFixed(1));
+            blanks.forEach((to, i) => { out[to] = i < k - 1 ? share : Number((left - share * (k - 1)).toFixed(6)); });
+        }
+    }
+    for (const to of blanks)
+        starred[`routes.${from}.${to}`] = true;
+}
+
+/**
  * Builds a form from an input schema: an AI result, or a saved run being duplicated.
  * Any field that is null or missing gets a default value and is starred.
  *
@@ -227,6 +261,8 @@ export function schema_to_form(schema)
                 continue;
             form.routes[from] = { ...(form.routes[from] ?? {}), [to]: r["percent"] ?? null };
         }
+        for (const [from, out] of Object.entries(form.routes))
+            share_out_blanks(out, from, starred);
         const layout = schema["layout"];
         if (typeof layout === "object" && layout !== null)
         {

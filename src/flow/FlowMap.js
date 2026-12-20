@@ -48,8 +48,13 @@ import { MAP_FONT, useMapFonts } from "./map_fonts.js";
  * @param {Function} on_dragging - Called with true when a station starts being dragged and false when it's dropped
  *                                 (the editor hides its bar, as the bin takes its place).
  * @param {object} ref - Gets { centre() }: the map point in the middle of what's showing (where Add station puts one).
+ * @param {boolean} read_only - Only for looking (a saved run or a results setup, app/run-map.js): the map scrolls and
+ *                              zooms, and tapping a box only selects it (its lines stand out, its percentages show).
+ * @param {object} notes - By station id, { text, changed }: shown under the station's name instead of its minutes
+ *                         and workers (a results setup's workers), and a changed one stands out in lime (optional).
+ * @param {number} top_room - How much of the top is covered (the editor's Map / List switch).
  */
-export default function FlowMap({ form, errors = {}, starred = {}, on_open, bottom_room = 0, on_dragging, ref })
+export default function FlowMap({ form, errors = {}, starred = {}, on_open, bottom_room = 0, on_dragging, ref, read_only = false, notes = null, top_room = TOP_ROOM })
 {
     const { COLORS, CARD_SHADOW } = useTheme();
     const styles = useThemedStyles(make_styles);
@@ -94,7 +99,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
 
     // a selected box that's gone (Undo, or removed in its sheet) is just not selected
     const sel = selected !== null && selected in positions ? selected : null;
-    const handle = sel !== null && sel !== EXIT && dragging === null && connect_from === null ? sel : null;
+    const handle = !read_only && sel !== null && sel !== EXIT && dragging === null && connect_from === null ? sel : null;
 
     // --- shared with the UI thread ---
     const pos = useSharedValue(positions);
@@ -121,12 +126,15 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
     const link_from = useSharedValue("");
     const link_x = useSharedValue(0);
     const link_y = useSharedValue(0);
+    // read_only, for the gestures: every drag scrolls the map
+    const locked = useSharedValue(read_only);
 
     useLayoutEffect(() =>
     {
         pos.set(positions);
         box_sv.set(boxes);
     }, [positions, boxes, pos, box_sv]);
+    useEffect(() => locked.set(read_only), [read_only, locked]);
     useEffect(() => handle_sv.set(handle ?? ""), [handle, handle_sv]);
 
     // how far the map can scroll: it can't be pushed off the screen, and its top and bottom stay clear of the
@@ -136,22 +144,22 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
     {
         if (size === null)
             return;
-        const f = { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom, w: size.w, h: size.h, top_room: TOP_ROOM, bottom_room: bottom_room + 12 };
+        const f = { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom, w: size.w, h: size.h, top_room: top_room, bottom_room: bottom_room + 12 };
         fit.set(f);
         const z = zoom.get();
-        const start = placed.current ? { x: tx.get(), y: ty.get() } : { x: size.w / 2 - positions[ENTRANCE].x * z, y: TOP_ROOM - bounds.top * z };
+        const start = placed.current ? { x: tx.get(), y: ty.get() } : { x: size.w / 2 - positions[ENTRANCE].x * z, y: top_room - bounds.top * z };
         placed.current = true;
         const c = clamp_offset(f, z, start.x, start.y);
         tx.set(c.x);
         ty.set(c.y);
-    }, [size, bounds, bottom_room, positions, fit, zoom, tx, ty]);
+    }, [size, bounds, top_room, bottom_room, positions, fit, zoom, tx, ty]);
 
     useImperativeHandle(ref, () => ({
         // the map point in the middle of what's showing, between the switch at the top and the bar at the bottom
         centre: () => size === null
             ? { x: positions[ENTRANCE].x, y: positions[ENTRANCE].y + 120 }
-            : { x: (size.w / 2 - tx.get()) / zoom.get(), y: ((TOP_ROOM + size.h - bottom_room) / 2 - ty.get()) / zoom.get() },
-    }), [size, bottom_room, positions, tx, ty, zoom]);
+            : { x: (size.w / 2 - tx.get()) / zoom.get(), y: ((top_room + size.h - bottom_room) / 2 - ty.get()) / zoom.get() },
+    }), [size, top_room, bottom_room, positions, tx, ty, zoom]);
 
     // --- what happens on the JS thread ---
     // live copies of the drag state, read by handlers that can run before React has re-rendered
@@ -193,7 +201,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
         if (size === null || Math.abs(z - z0) < 0.001)
             return;
         const cx = size.w / 2;
-        const cy = (TOP_ROOM + size.h - bottom_room) / 2;
+        const cy = (top_room + size.h - bottom_room) / 2;
         const wx = (cx - tx.get()) / z0;
         const wy = (cy - ty.get()) / z0;
         const c = clamp_offset(fit.get(), z, cx - wx * z, cy - wy * z);
@@ -224,6 +232,13 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                 const z = zoom.get();
                 const wx = (x - tx.get()) / z;
                 const wy = (y - ty.get()) / z;
+                // only for looking: a tap selects a box, or lets go of it
+                if (read_only)
+                {
+                    const hit = box_at(boxes, wx, wy, 4 / z);
+                    set_selected(hit === sel ? null : hit);
+                    return;
+                }
                 if (handle !== null && near_handle(positions[handle], handle, wx, wy, tx.get(), z, size?.w ?? 0))
                 {
                     set_connect_from(handle);
@@ -349,6 +364,14 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             const z = zoom.get();
             const wx = (e.x - tx.get()) / z;
             const wy = (e.y - ty.get()) / z;
+            // only for looking: every drag scrolls the map
+            if (locked.get())
+            {
+                mode.set("canvas");
+                start_x.set(tx.get());
+                start_y.set(ty.get());
+                return;
+            }
             const h = handle_sv.get();
             const hp = h === "" ? undefined : pos.get()[h];
             if (hp !== undefined && near_handle(hp, h, wx, wy, tx.get(), z, fit.get().w))
@@ -578,7 +601,8 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                                         key={id}
                                         id={id}
                                         label={station_label(form, id)}
-                                        sub={id === ENTRANCE || id === EXIT ? null : station_text(form.stations[id])}
+                                        sub={id === ENTRANCE || id === EXIT ? null : notes?.[id]?.text ?? station_text(form.stations[id])}
+                                        changed={notes?.[id]?.changed === true}
                                         fonts={fonts}
                                         font_scale={font_scale}
                                         colors={COLORS}
@@ -602,7 +626,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                     {reader ? (
                         <Animated.View style={[styles.world, { width: frame.w, height: frame.h }, world_style]}>
                             {order.map((id) => (
-                                <SpokenBox key={id} id={id} form={form} frame={frame} pos={pos} bad={box_bad(id)} guessed={box_guessed(id)} on_open={on_open} />
+                                <SpokenBox key={id} id={id} form={form} frame={frame} pos={pos} bad={box_bad(id)} guessed={box_guessed(id)} note={notes?.[id]?.text} on_open={read_only ? null : on_open} />
                             ))}
                         </Animated.View>
                     ) : null}
@@ -881,7 +905,7 @@ function RoutePill({ from, to, plan, percent, bad, fonts, font_scale, colors, po
  * route that would be removed or can't be), amber for values to check. Drawn round its centre, so it can grow a
  * little while it's dragged.
  */
-function MapBox({ id, label, sub, fonts, font_scale, colors, shadow, pos, drag_id, dx, dy, selected, ring, bad, guessed, leaving })
+function MapBox({ id, label, sub, changed = false, fonts, font_scale, colors, shadow, pos, drag_id, dx, dy, selected, ring, bad, guessed, leaving })
 {
     const fixed = id === ENTRANCE || id === EXIT;
     const { w, h } = box_size(id);
@@ -895,9 +919,10 @@ function MapBox({ id, label, sub, fonts, font_scale, colors, shadow, pos, drag_i
     const shown = useDerivedValue(() => now_at(pos, drag_id, dx, dy, id) === null ? 0 : 1);
 
     const edge = ring === "add" ? colors.accent_text : ring === "remove" || ring === "no" ? colors.error
-        : selected ? colors.accent_text : bad ? colors.error : guessed ? colors.starred : fixed ? colors.text : colors.glass_edge;
-    const border = selected || ring ? 3 : 1.5;
-    const fill = fixed ? colors.text : colors.surface_solid;
+        : selected ? colors.accent_text : bad ? colors.error : guessed ? colors.starred : changed ? colors.accent : fixed ? colors.text : colors.glass_edge;
+    const border = selected || ring ? 3 : changed ? 2 : 1.5;
+    // a results setup's station whose workers changed: a soft lime tint, as in the results list
+    const fill = fixed ? colors.text : changed ? colors.accent_light : colors.surface_solid;
     const r = RADIUS.input;
 
     const text = useMemo(() =>
@@ -984,9 +1009,10 @@ function useScreenReader()
 }
 
 // for screen readers: an invisible button over a box (only there while one is on), which says what the box is and
-// opens its details. It goes where the box was last dropped
-function SpokenBox({ id, form, frame, pos, bad, guessed, on_open })
+// opens its details (on_open null: it only says what it is). It goes where the box was last dropped
+function SpokenBox({ id, form, frame, pos, bad, guessed, note, on_open })
 {
+    const opens = on_open !== null && id !== EXIT;
     const styles = useThemedStyles(make_styles);
     const { w, h } = box_size(id);
     const style = useAnimatedStyle(() =>
@@ -995,17 +1021,17 @@ function SpokenBox({ id, form, frame, pos, bad, guessed, on_open })
         return p === undefined ? { opacity: 0 } : { transform: [{ translateX: p.x - w / 2 - frame.l }, { translateY: p.y - h / 2 - frame.t }] };
     });
     const label = station_label(form, id);
-    const sub = id === ENTRANCE || id === EXIT ? null : station_text(form.stations[id]);
+    const sub = id === ENTRANCE || id === EXIT ? null : note ?? station_text(form.stations[id]);
     const spoken = `${label}.${sub ? ` ${sub}.` : ""}${id === EXIT ? "" : ` ${routes_text(form, id)}.`}${bad ? " Has problems." : guessed ? " Has values to check." : ""}`;
     return (
         <Animated.View
             style={[styles.spoken, { width: w, height: h }, style]}
             accessible
-            accessibilityRole={id === EXIT ? undefined : "button"}
+            accessibilityRole={opens ? "button" : undefined}
             accessibilityLabel={spoken}
-            accessibilityHint={id === EXIT ? undefined : "Opens its details"}
-            accessibilityActions={id === EXIT ? undefined : [{ name: "activate" }]}
-            onAccessibilityAction={id === EXIT ? undefined : () => on_open(id)}
+            accessibilityHint={opens ? "Opens its details" : undefined}
+            accessibilityActions={opens ? [{ name: "activate" }] : undefined}
+            onAccessibilityAction={opens ? () => on_open(id) : undefined}
         />
     );
 }

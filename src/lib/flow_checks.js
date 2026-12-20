@@ -155,9 +155,10 @@ export function check_items(form, errors, starred, order)
         if (boxes > 0)
             items.push({ id: id, label: label, kind: "error", text: boxes === 1 ? "1 box needs fixing" : `${boxes} boxes need fixing` });
     }
-    for (const id of order)
+    for (const id of nodes)
     {
-        const stars = count(starred, [`stations.${id}.`]);
+        // its own boxes and the percentages of its routes out
+        const stars = count(starred, [`stations.${id}.`, `routes.${id}.`]);
         if (stars > 0)
             items.push({ id: id, label: station_label(form, id), kind: "starred", text: stars === 1 ? "1 value the AI guessed" : `${stars} values the AI guessed` });
     }

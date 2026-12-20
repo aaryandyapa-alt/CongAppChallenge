@@ -5,6 +5,10 @@
  * Used by both the phone (the questions screen, through ai_client.js) and the server (ai_extraction.js), so it's kept
  * in its own small file: the phone doesn't need the server's extraction code.
  */
+// sent with the answers so the server knows this app can show branching routes (see request_version in
+// ai_extraction.js); apps without it always get a straight line
+export const AI_VERSION = 2;
+
 export const QUESTIONS = [
     { key: "steps", text: "What are the steps someone goes through, in order?" },
     { key: "workers", text: "How many people work at each step?" },
