@@ -1,7 +1,8 @@
 "use strict";
 
-import { add_route, add_station, fill_route, move_station, remove_route, remove_station, set_route_percent, station_ids } from "../lib/flow.js";
+import { add_route, add_station, ENTRANCE, EXIT, fill_route, insert_station, move_station, remove_route, remove_station, set_route_percent, station_ids } from "../lib/flow.js";
 import { MAX_STATIONS } from "../lib/flow_checks.js";
+import { node_positions, tidy_layout } from "../lib/flow_geometry.js";
 import { blank_form, blank_station, schema_to_form } from "../lib/form_to_schema.js";
 
 /**
@@ -83,6 +84,10 @@ function change(draft, changed, typing = null)
 // the draft after a change made only to the form
 const with_form = (draft, form) => change(draft, { form: form });
 
+// the form with every box's map position written down (the ones it's drawn at now, the Entrance and Exit included),
+// so placing or moving one box leaves the rest where they are, even on a flow that was never laid out
+const laid_out = (form) => ({ ...form, layout: node_positions(form) });
+
 export function draft_reducer(draft, action)
 {
     switch (action.type)
@@ -161,7 +166,10 @@ export function draft_reducer(draft, action)
         {
             if (station_ids(draft.form).length >= MAX_STATIONS || action.id in draft.form.stations)
                 return draft;
-            return with_form(draft, add_station(draft.form, action.id, blank_station(), action.position ?? null));
+            const position = action.position ?? null;
+            // a spot on the map: the others keep theirs (without one, the map finds it a free spot when it draws it)
+            const form = position === null ? draft.form : laid_out(draft.form);
+            return with_form(draft, add_station(form, action.id, blank_station(), position));
         }
 
         // removes a station with its routes, stars and practice hints (Undo puts them all back)
@@ -183,13 +191,45 @@ export function draft_reducer(draft, action)
         case "remove_route":
             return with_form(draft, remove_route(draft.form, action.from, action.to));
 
-        // a station dropped after dragging it on the map
+        // a station (or the Entrance or Exit) dropped after dragging it on the map (the others stay where they're drawn)
         case "move_station":
-            return with_form(draft, move_station(draft.form, action.id, action.position));
+        {
+            if (!(action.id in draft.form.stations) && action.id !== ENTRANCE && action.id !== EXIT)
+                return draft;
+            return with_form(draft, move_station(laid_out(draft.form), action.id, action.position));
+        }
 
-        // every station's map position at once (Tidy up)
+        // a station dropped on a line (or "Put between" in its sheet): from -> to becomes from -> id -> to, as one step
+        // (see insert_station). position is where it was dropped on the map (optional). The split route's star goes
+        // with it, as its percent now belongs to from -> id
+        case "insert_station":
+        {
+            const inserted = insert_station(draft.form, action.id, action.from, action.to);
+            if (inserted === draft.form)
+                return draft;
+            const form = action.position ? move_station(laid_out(inserted), action.id, action.position) : inserted;
+            const split = `routes.${action.from}.${action.to}`;
+            return change(draft, {
+                form: form,
+                starred: without_paths(draft.starred, (path) => path === split),
+                hints: without_paths(draft.hints, (path) => path === split),
+            });
+        }
+
+        // every station's map position at once
         case "set_layout":
             return with_form(draft, { ...draft.form, layout: action.layout });
+
+        // Tidy up: every station placed again in neat rows (see tidy_layout), with the Entrance and Exit back above and
+        // below them
+        case "tidy_up":
+        {
+            // already tidy (and saved that way): nothing to undo
+            const layout = tidy_layout(draft.form);
+            if (draft.form.layout !== null && JSON.stringify(layout) === JSON.stringify(draft.form.layout))
+                return draft;
+            return with_form(draft, { ...draft.form, layout: layout });
+        }
 
         // the flow editor opened: Undo and Redo start from here
         case "start_editing":

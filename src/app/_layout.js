@@ -11,7 +11,10 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect, useMemo } from "react";
+import { StyleSheet } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { preload_map_fonts } from "../flow/map_fonts.js";
 import { DraftRunProvider } from "../state/DraftRunContext.js";
 import { SettingsProvider, useSettings } from "../state/SettingsContext.js";
 import { ThemeProvider, useTheme } from "../components/ThemeContext.js";
@@ -80,18 +83,29 @@ export default function RootLayout()
         PlusJakartaSans_800ExtraBold,
     });
 
+    // then the flow map's own copy of the font (Skia draws its text), in the background, so it's ready long before
+    // anyone opens the map
+    useEffect(() =>
+    {
+        if (loaded || error)
+            preload_map_fonts();
+    }, [loaded, error]);
+
     // the splash screen stays up until the fonts are in (or fail to load: then carry on in the phone's font),
     // and then until the saved settings are in (AppStack hides it)
     if (!loaded && !error)
         return null;
 
+    // the gesture handler's root (for the flow editor's map) goes round everything, so any screen can use gestures
     return (
-        <SettingsProvider>
-            <ThemeProvider>
-                <DraftRunProvider>
-                    <AppStack />
-                </DraftRunProvider>
-            </ThemeProvider>
-        </SettingsProvider>
+        <GestureHandlerRootView style={StyleSheet.absoluteFill}>
+            <SettingsProvider>
+                <ThemeProvider>
+                    <DraftRunProvider>
+                        <AppStack />
+                    </DraftRunProvider>
+                </ThemeProvider>
+            </SettingsProvider>
+        </GestureHandlerRootView>
     );
 }

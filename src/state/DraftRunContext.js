@@ -32,6 +32,8 @@ export function DraftRunProvider({ children })
         remove_route: (from, to) => dispatch({ type: "remove_route", from: from, to: to }),
         move_station: (id, position) => dispatch({ type: "move_station", id: id, position: position }),
         set_layout: (layout) => dispatch({ type: "set_layout", layout: layout }),
+        insert_station: (id, from, to, position) => dispatch({ type: "insert_station", id: id, from: from, to: to, position: position }),
+        tidy_up: () => dispatch({ type: "tidy_up" }),
         start_editing: () => dispatch({ type: "start_editing" }),
         stop_editing: () => dispatch({ type: "stop_editing" }),
         undo: () => dispatch({ type: "undo" }),

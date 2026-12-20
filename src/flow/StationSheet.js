@@ -3,8 +3,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import NumberInput from "../components/NumberInput.js";
+import ChoiceMenu from "../components/ChoiceMenu.js";
 import RoundButton from "../components/RoundButton.js";
-import { ENTRANCE, route_balance, route_sources, route_targets, routes_in, routes_out } from "../lib/flow.js";
+import { ENTRANCE, insert_choices, route_balance, route_sources, route_targets, routes_in, routes_out } from "../lib/flow.js";
 import { station_label } from "../lib/flow_checks.js";
 import { useKeyboardHeight } from "../lib/keyboard.js";
 import StationPage from "../review/StationPage.js";
@@ -39,7 +40,7 @@ export default function StationSheet({ id, on_close })
     const styles = useThemedStyles(make_styles);
     const insets = useSafeAreaInsets();
     const keyboard_height = useKeyboardHeight();
-    const { draft, errors, edit_field, fill_route, add_route, remove_route, remove_station } = useDraftRun();
+    const { draft, errors, edit_field, fill_route, add_route, remove_route, remove_station, insert_station } = useDraftRun();
 
     const form = draft.form;
     // the sheet stays open while its station exists (Undo can take a just-added station away again)
@@ -58,6 +59,8 @@ export default function StationSheet({ id, on_close })
         const targets = route_targets(form, id);
         const from = is_entrance ? [] : routes_in(form, id);
         const sources = is_entrance ? [] : route_sources(form, id);
+        // routes this station could be put on, as on the map by dropping it on a line
+        const between = is_entrance ? [] : insert_choices(form, id);
 
         // only when the percentages are off; nothing shows once they add up
         let balance = null;
@@ -97,8 +100,9 @@ export default function StationSheet({ id, on_close })
                     return (
                         <View key={to} style={styles.route}>
                             <View style={styles.route_row}>
-                                <Ionicons name="arrow-forward" size={18} color={COLORS.accent_text} />
-                                <Text style={styles.route_name} numberOfLines={2}>{name}</Text>
+                                <View style={styles.route_name}>
+                                    <RoutePill label={name} icon="arrow-forward" />
+                                </View>
                                 {choice ? (
                                     <NumberInput
                                         label={`Percent of people going to ${name}`}
@@ -120,31 +124,61 @@ export default function StationSheet({ id, on_close })
                 {balance ? <Text style={styles.balance} accessibilityLiveRegion="polite">{balance}</Text> : null}
 
                 {targets.length > 0 ? (
-                    <>
-                        <Text style={styles.chips_label}>Add a route to</Text>
-                        <View style={styles.chips}>
-                            {targets.map((to) => (
-                                <Chip key={to} label={station_label(form, to)} on_press={() => add_route(id, to)} hint={`Adds a route to ${station_label(form, to)}`} />
-                            ))}
-                        </View>
-                    </>
+                    <View style={styles.menu}>
+                        <ChoiceMenu
+                            label="Add a route to…"
+                            icon="add"
+                            options={targets.map((to) => ({ value: to, label: station_label(form, to) }))}
+                            on_choose={(to) => add_route(id, to)}
+                            hint="Opens a list of where people could go next"
+                        />
+                    </View>
                 ) : null}
 
                 {is_entrance ? null : (
                     <>
                         <Text style={styles.heading}>{pro ? "Routes in" : "Where do people come from?"}</Text>
-                        <Text style={from.length === 0 ? styles.empty : styles.from}>
-                            {from.length === 0 ? "Nowhere yet, so nobody can get here. Add a route below." : from.map((f) => station_label(form, f)).join("  ·  ")}
-                        </Text>
+                        {from.length === 0 ? (
+                            <Text style={styles.empty}>Nowhere yet, so nobody can get here. Add a route below.</Text>
+                        ) : (
+                            <View style={styles.pills}>
+                                {from.map((f) => (
+                                    <RoutePill
+                                        key={f}
+                                        label={station_label(form, f)}
+                                        icon="arrow-back"
+                                        on_remove={() => remove_route(f, id)}
+                                        remove_label={`Remove the route from ${station_label(form, f)}`}
+                                    />
+                                ))}
+                            </View>
+                        )}
                         {sources.length > 0 ? (
-                            <>
-                                <Text style={styles.chips_label}>Add a route from</Text>
-                                <View style={styles.chips}>
-                                    {sources.map((f) => (
-                                        <Chip key={f} label={station_label(form, f)} on_press={() => add_route(f, id)} hint={`Adds a route from ${station_label(form, f)} to here`} />
-                                    ))}
-                                </View>
-                            </>
+                            <View style={styles.menu}>
+                                <ChoiceMenu
+                                    label="Add a route from…"
+                                    icon="add"
+                                    options={sources.map((f) => ({ value: f, label: station_label(form, f) }))}
+                                    on_choose={(f) => add_route(f, id)}
+                                    hint="Opens a list of where people could come here from"
+                                />
+                            </View>
+                        ) : null}
+                        {between.length > 0 ? (
+                            <View style={styles.menu}>
+                                {/* the same as dropping this station on a line on the map */}
+                                <ChoiceMenu
+                                    label="Put between two stations…"
+                                    icon="git-merge-outline"
+                                    options={between.map(([f, t]) => ({ value: `${f}>${t}`, label: `${station_label(form, f)} → ${station_label(form, t)}` }))}
+                                    on_choose={(pair) =>
+                                    {
+                                        const [f, t] = pair.split(">");
+                                        insert_station(id, f, t);
+                                    }}
+                                    hint="Opens a list of routes this station could go in the middle of"
+                                />
+                            </View>
                         ) : null}
                     </>
                 )}
@@ -189,22 +223,30 @@ export default function StationSheet({ id, on_close })
     );
 }
 
-// a small "+ Name" pill for adding a route
-function Chip({ label, on_press, hint })
+/**
+ * A green pill with a station's name, for a route that's there: an arrow, the name, and (for routes in) a small ×
+ * that removes the route.
+ */
+function RoutePill({ label, icon, on_remove = null, remove_label })
 {
     const { COLORS } = useTheme();
     const styles = useThemedStyles(make_styles);
     return (
-        <Pressable
-            onPress={on_press}
-            style={({ pressed }) => [styles.chip, pressed && styles.chip_pressed]}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            accessibilityHint={hint}
-        >
-            <Ionicons name="add" size={18} color={COLORS.accent_deep} />
-            <Text style={styles.chip_text} numberOfLines={1}>{label}</Text>
-        </Pressable>
+        <View style={[styles.pill, on_remove && styles.pill_with_x]}>
+            <Ionicons name={icon} size={16} color={COLORS.accent_deep} />
+            <Text style={styles.pill_text} numberOfLines={2}>{label}</Text>
+            {on_remove ? (
+                <Pressable
+                    onPress={on_remove}
+                    hitSlop={12}
+                    style={({ pressed }) => [styles.pill_x, pressed && styles.pill_x_pressed]}
+                    accessibilityRole="button"
+                    accessibilityLabel={remove_label}
+                >
+                    <Ionicons name="close" size={16} color={COLORS.accent_deep} />
+                </Pressable>
+            ) : null}
+        </View>
     );
 }
 
@@ -219,6 +261,7 @@ const make_styles = ({ COLORS, EYEBROW, PANEL_SHADOW }) => StyleSheet.create({
     // only as wide as the name (wrapping before it pushes the buttons off), so the bin sits right after it
     title: { flexShrink: 1, fontSize: 22, fontFamily: FONTS.extrabold, color: COLORS.text, letterSpacing: -0.4 },
     // pushes the close button to the right edge
+    menu: { marginTop: 4, marginBottom: 16 },
     header_gap: { flex: 1 },
     body: { paddingHorizontal: 18, paddingTop: 8 },
     problems: { gap: 8, padding: 14, marginBottom: 20, borderRadius: RADIUS.card, borderWidth: 1.5, borderColor: COLORS.error, backgroundColor: COLORS.error_light },
@@ -228,19 +271,20 @@ const make_styles = ({ COLORS, EYEBROW, PANEL_SHADOW }) => StyleSheet.create({
     note: { fontFamily: FONTS.regular, fontSize: 16, lineHeight: 22, color: COLORS.text_secondary, marginBottom: 20 },
     heading: { ...EYEBROW, marginTop: 8, marginBottom: 10 },
     empty: { fontFamily: FONTS.regular, fontSize: 15, lineHeight: 21, color: COLORS.text_muted, marginBottom: 12 },
-    from: { fontFamily: FONTS.semibold, fontSize: 16, lineHeight: 22, color: COLORS.text, marginBottom: 12 },
     route: { marginBottom: 10 },
     route_row: { flexDirection: "row", alignItems: "center", gap: 10 },
-    route_name: { flex: 1, fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.text },
+    // the pill only as wide as the name, with the rest of the row's room after it
+    route_name: { flex: 1, alignItems: "flex-start" },
+    pills: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+    pill: {
+        flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingLeft: 12, paddingRight: 14,
+        borderRadius: RADIUS.pill, backgroundColor: COLORS.accent_tint,
+    },
+    pill_with_x: { paddingRight: 6 },
+    pill_text: { flexShrink: 1, fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.accent_deep },
+    pill_x: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+    pill_x_pressed: { backgroundColor: COLORS.accent_tint_strong },
     everyone: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.text_muted },
     error: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.error, marginTop: 6 },
     balance: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.error, marginBottom: 8 },
-    chips_label: { fontFamily: FONTS.medium, fontSize: 14, color: COLORS.text_muted, marginTop: 6, marginBottom: 8 },
-    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
-    chip: {
-        flexDirection: "row", alignItems: "center", gap: 4, maxWidth: "100%", minHeight: 40, paddingHorizontal: 12,
-        borderRadius: RADIUS.pill, backgroundColor: COLORS.accent_tint,
-    },
-    chip_pressed: { opacity: 0.7 },
-    chip_text: { flexShrink: 1, fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.accent_deep },
 });

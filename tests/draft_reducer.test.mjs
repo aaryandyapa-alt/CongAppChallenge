@@ -136,7 +136,10 @@ test("set_layout and move_station keep map positions", () =>
 {
     let draft = run(duplicate(), { type: "set_layout", layout: { s1: { x: 0, y: 0 }, s2: { x: 0, y: 1 }, s3: { x: 0, y: 2 } } });
     draft = draft_reducer(draft, { type: "move_station", id: "s2", position: { x: 3, y: 1 } });
-    assert.deepEqual(draft.form.layout, { s1: { x: 0, y: 0 }, s2: { x: 3, y: 1 }, s3: { x: 0, y: 2 } });
+    // the Entrance and Exit are written down where they were drawn (above and below), so they don't jump
+    const { entrance, exit, ...stations } = draft.form.layout;
+    assert.deepEqual(stations, { s1: { x: 0, y: 0 }, s2: { x: 3, y: 1 }, s3: { x: 0, y: 2 } });
+    assert.ok(entrance.y < 0 && exit.y > 2);
 });
 
 // --- Undo and Redo -------------------------------------------------------------------------------------------------
