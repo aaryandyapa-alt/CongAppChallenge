@@ -1,0 +1,505 @@
+{
+  "system_prompt": "You turn a food bank, pantry or clinic's description of how people move through their site into structured data for a queue simulation.\n\nThe staff answered five questions in their own words. Fill in the JSON from what they said or clearly implied. If something wasn't said and can't be reasonably inferred, use null rather than guessing; staff will review every value afterwards, and blanks are shown to them for checking.\n\n- stations: the steps a person goes through, in order. Use null if no steps were described at all.\n  - name: a short name for the step, like \"Intake\" or \"Groceries\".\n  - customer_led: true if people do this step themselves with no worker (like picking items from shelves), false if workers serve them.\n  - workers: how many people work at this step (a whole number). Use 0 for customer-led steps.\n  - minutes: about how long one person spends at this step, in minutes. If a range is given, use the middle.\n  - variance: how much that time varies from person to person: \"low\" (pretty consistent), \"medium\" (varies some) or \"high\" (varies a lot).\n- arrival_type: \"bursty\" if they mention a busier time of day, \"consistent\" if they say it's about the same all day, null if they don't say.\n- arrivals_per_hour: about how many people come in per hour on average. If a range is given, use the middle.\n- peak_time: the busiest time of day, only for bursty arrivals, as hours since midnight on a 24-hour clock (1:30 PM is 13.5).\n- burst_level: how much busier the busiest time is: \"low\" (a little busier), \"medium\" (noticeably busier) or \"high\" (much busier). Only for bursty arrivals.\n- open_time and close_time: opening and closing time, as hours since midnight on a 24-hour clock (9 AM is 9, 4:30 PM is 16.5).",
+  "extraction_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "stations",
+      "arrival_type",
+      "arrivals_per_hour",
+      "peak_time",
+      "burst_level",
+      "open_time",
+      "close_time"
+    ],
+    "properties": {
+      "stations": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "customer_led",
+                "workers",
+                "minutes",
+                "variance"
+              ],
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "customer_led": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "workers": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minutes": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "variance": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "arrival_type": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "consistent",
+              "bursty"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "arrivals_per_hour": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "peak_time": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "burst_level": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "open_time": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "close_time": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "outputs": [
+    {
+      "schema": {
+        "stations": [
+          {
+            "id": 0,
+            "label": "Intake",
+            "workers": 2,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 3,
+              "stddev": 1.2000000000000002
+            }
+          },
+          {
+            "id": 1,
+            "label": "Groceries",
+            "workers": 0,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 8,
+              "stddev": 6.4
+            }
+          },
+          {
+            "id": 2,
+            "label": "Checkout",
+            "workers": 1,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 1.5,
+              "stddev": 0.22499999999999998
+            }
+          }
+        ],
+        "routing": "linear",
+        "arrival_pattern": {
+          "type": "bursty",
+          "avg_arrivals_per_hour": 30,
+          "peak_time": 11.5,
+          "burst_frac": 0.8
+        },
+        "operating_hours": {
+          "open": 9,
+          "close": 16.5
+        },
+        "constraints": {
+          "max_total_workers": null
+        },
+        "simulation_settings": null
+      },
+      "missing_fields": []
+    },
+    {
+      "schema": {
+        "stations": [
+          {
+            "id": 0,
+            "label": "Check-in",
+            "workers": 1,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 2,
+              "stddev": 0.3
+            }
+          }
+        ],
+        "routing": "linear",
+        "arrival_pattern": {
+          "type": "consistent",
+          "avg_arrivals_per_hour": 12
+        },
+        "operating_hours": {
+          "open": 10,
+          "close": 14
+        },
+        "constraints": {
+          "max_total_workers": null
+        },
+        "simulation_settings": null
+      },
+      "missing_fields": []
+    },
+    {
+      "schema": {
+        "stations": [
+          {
+            "id": 0,
+            "label": null,
+            "workers": null,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": null,
+              "stddev": null
+            }
+          },
+          {
+            "id": 1,
+            "label": null,
+            "workers": null,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 4,
+              "stddev": null
+            }
+          }
+        ],
+        "routing": "linear",
+        "arrival_pattern": {
+          "type": null,
+          "avg_arrivals_per_hour": null
+        },
+        "operating_hours": {
+          "open": null,
+          "close": null
+        },
+        "constraints": {
+          "max_total_workers": null
+        },
+        "simulation_settings": null
+      },
+      "missing_fields": [
+        "stations[0].label",
+        "stations[0].workers",
+        "stations[0].service_time_minutes.mean",
+        "stations[0].service_time_minutes.stddev",
+        "stations[1].label",
+        "stations[1].workers",
+        "stations[1].service_time_minutes.stddev",
+        "arrival_pattern.type",
+        "arrival_pattern.avg_arrivals_per_hour",
+        "operating_hours.open",
+        "operating_hours.close"
+      ]
+    },
+    {
+      "schema": {
+        "stations": null
+      },
+      "missing_fields": [
+        "stations"
+      ]
+    },
+    {
+      "schema": {
+        "stations": null
+      },
+      "missing_fields": [
+        "stations"
+      ]
+    },
+    {
+      "schema": {
+        "stations": [
+          {
+            "id": 0,
+            "label": "Intake",
+            "workers": null,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": null,
+              "stddev": null
+            }
+          },
+          {
+            "id": 1,
+            "label": "Pantry",
+            "workers": null,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": null,
+              "stddev": null
+            }
+          },
+          {
+            "id": 2,
+            "label": "Exit desk",
+            "workers": 0,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 5,
+              "stddev": 0.75
+            }
+          }
+        ],
+        "routing": "linear",
+        "arrival_pattern": {
+          "type": null,
+          "avg_arrivals_per_hour": null
+        },
+        "operating_hours": {
+          "open": null,
+          "close": null
+        },
+        "constraints": {
+          "max_total_workers": null
+        },
+        "simulation_settings": null
+      },
+      "missing_fields": [
+        "stations[0].workers",
+        "stations[0].service_time_minutes.mean",
+        "stations[0].service_time_minutes.stddev",
+        "stations[1].workers",
+        "stations[1].service_time_minutes.mean",
+        "stations[1].service_time_minutes.stddev",
+        "arrival_pattern.type",
+        "arrival_pattern.avg_arrivals_per_hour",
+        "operating_hours.open",
+        "operating_hours.close"
+      ]
+    },
+    {
+      "schema": {
+        "stations": [
+          {
+            "id": 0,
+            "label": "Intake",
+            "workers": 3,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 2.5,
+              "stddev": 2
+            }
+          },
+          {
+            "id": 1,
+            "label": "Shopping",
+            "workers": 0,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 10,
+              "stddev": 4
+            }
+          }
+        ],
+        "routing": "linear",
+        "arrival_pattern": {
+          "type": "bursty",
+          "avg_arrivals_per_hour": 45.5,
+          "peak_time": null,
+          "burst_frac": null
+        },
+        "operating_hours": {
+          "open": 8,
+          "close": 20
+        },
+        "constraints": {
+          "max_total_workers": null
+        },
+        "simulation_settings": null
+      },
+      "missing_fields": [
+        "arrival_pattern.peak_time",
+        "arrival_pattern.burst_frac"
+      ]
+    },
+    {
+      "schema": {
+        "stations": null
+      },
+      "missing_fields": [
+        "stations"
+      ]
+    },
+    {
+      "schema": {
+        "stations": [
+          {
+            "id": 0,
+            "label": "Only step",
+            "workers": 4,
+            "service_time_minutes": {
+              "distribution": "lognormal",
+              "mean": 0.5,
+              "stddev": 0.075
+            }
+          }
+        ],
+        "routing": "linear",
+        "arrival_pattern": {
+          "type": "bursty",
+          "avg_arrivals_per_hour": 1,
+          "peak_time": 0,
+          "burst_frac": 0.5
+        },
+        "operating_hours": {
+          "open": 0,
+          "close": 24
+        },
+        "constraints": {
+          "max_total_workers": null
+        },
+        "simulation_settings": null
+      },
+      "missing_fields": []
+    }
+  ],
+  "requests": [
+    {
+      "problem": null,
+      "message": "1. What are the steps someone goes through, in order?\nIntake, then groceries, then checkout\n\n2. How many people work at each step?\ntwo each\n\n3. About how long does each step take, and does it vary a lot or stay pretty consistent?\ntwo each\n\n4. About how many people come in per hour, and is there a busier time of day? If so, how much busier?\ntwo each\n\n5. When do you open and close?\ntwo each"
+    },
+    {
+      "problem": null,
+      "message": "1. What are the steps someone goes through, in order?\nIntake\n\n2. How many people work at each step?\n(no answer)\n\n3. About how long does each step take, and does it vary a lot or stay pretty consistent?\n(no answer)\n\n4. About how many people come in per hour, and is there a busier time of day? If so, how much busier?\n(no answer)\n\n5. When do you open and close?\n(no answer)"
+    },
+    {
+      "problem": "answers.steps is needed.",
+      "message": null
+    },
+    {
+      "problem": "answers.hours must be text.",
+      "message": null
+    },
+    {
+      "problem": "answers.workers must be text.",
+      "message": null
+    },
+    {
+      "problem": "answers.steps is too long (at most 1000 characters).",
+      "message": null
+    },
+    {
+      "problem": null,
+      "message": "1. What are the steps someone goes through, in order?\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n2. How many people work at each step?\n(no answer)\n\n3. About how long does each step take, and does it vary a lot or stay pretty consistent?\n(no answer)\n\n4. About how many people come in per hour, and is there a busier time of day? If so, how much busier?\n(no answer)\n\n5. When do you open and close?\n(no answer)"
+    },
+    {
+      "problem": "Expected { answers: { steps, workers, times, arrivals, hours } }.",
+      "message": null
+    },
+    {
+      "problem": "Expected { answers: { steps, workers, times, arrivals, hours } }.",
+      "message": null
+    },
+    {
+      "problem": "Expected { answers: { steps, workers, times, arrivals, hours } }.",
+      "message": null
+    }
+  ]
+}

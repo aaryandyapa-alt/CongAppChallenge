@@ -90,13 +90,34 @@ test("the sample run's practice spots name fields that exist", async () =>
     const source = readFileSync(new URL("../src/lib/sample_run.js", import.meta.url), "utf8");
     const paths = [...source.matchAll(/"((?:basics|arrivals|stations)\.[\w.]+)"/g)].map((m) => m[1]);
     assert.ok(paths.length >= 5, `found ${paths.length} paths`);
-    const { form } = schema_to_form(read_json("../runs/test-2/input_schema.json"));
+    const { form } = schema_to_form(read_json("../src/lib/sample_schema.json"));
     for (const path of paths)
     {
         const keys = path.split(".");
         const parent = keys.slice(0, -1).reduce((o, k) => o?.[k], form);
         assert.ok(parent !== undefined && keys.at(-1) in parent, `${path} isn't a field in the sample run`);
     }
+});
+
+test("the sample run branches, has no problems, and moving workers clearly helps", () =>
+{
+    const schema = read_json("../src/lib/sample_schema.json");
+    const { form, starred } = schema_to_form(schema);
+    // loaded with nothing to check: the practice spots are added on top (draft action begin_sample)
+    assert.deepEqual(starred, {});
+    assert.deepEqual(check_form(form, "simple"), {});
+    assert.equal(check_overload(form), null);
+    // Intake, Groceries, then about a third to Clothing, everyone through Checkout
+    assert.deepEqual(form.routes, { entrance: { s1: 100 }, s1: { s2: 100 }, s2: { s3: 30, s4: 70 }, s3: { s4: 100 }, s4: { exit: 100 } });
+    assert.deepEqual(Object.values(form.stations).map((s) => [s.name, s.workers, s.variance_level]), [
+        ["Intake", 1, "medium"], ["Groceries", 2, "high"], ["Clothing", 1, "medium"], ["Checkout", 2, "low"],
+    ]);
+    // as a Simple run (how the tutorial loads it): the best average wait is far below the current one
+    const output = run_optimizer(convert_check_schema(form_to_schema(form, "simple")));
+    assert.ok(output["current"]["metrics"]["mean_wait"] > 4 * output["mean_wait"]["metrics"]["mean_wait"],
+        `${output["current"]["metrics"]["mean_wait"]} vs ${output["mean_wait"]["metrics"]["mean_wait"]}`);
+    // by giving Intake another worker
+    assert.ok(output["mean_wait"]["workers"][0] > output["current"]["workers"][0]);
 });
 
 // --- graph runs ----------------------------------------------------------------------------------------------------

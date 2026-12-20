@@ -60,6 +60,20 @@ const station_paths = (id) => (path) =>
     return (kind === "stations" && a === id) || (kind === "routes" && (a === id || b === id));
 };
 
+// a route's star (an AI guess at its percent) only means something while the route is there and is one of a choice
+// (a station's only route out is everyone, with no box to check): the others go
+function settle_route_stars(map, form)
+{
+    return without_paths(map, (path) =>
+    {
+        const [kind, from, to] = path.split(".");
+        if (kind !== "routes")
+            return false;
+        const out = form.routes[from] ?? {};
+        return !(to in out) || Object.keys(out).length < 2;
+    });
+}
+
 const snapshot = (draft) => ({ form: draft.form, starred: draft.starred, hints: draft.hints });
 
 /**
@@ -152,6 +166,17 @@ export function draft_reducer(draft, action)
                 starred = { ...starred };
                 delete starred[action.path];
             }
+            // with two routes out, setting one sets the other to the rest: that one's guess is replaced too
+            if (keys[0] === "routes" && keys.length === 3)
+            {
+                const before = draft.form.routes[keys[1]] ?? {};
+                const after = form.routes[keys[1]] ?? {};
+                starred = without_paths(starred, (path) =>
+                {
+                    const [kind, from, to] = path.split(".");
+                    return kind === "routes" && from === keys[1] && !Object.is(before[to], after[to]);
+                });
+            }
 
             return change(draft, { form: form, starred: starred }, action.path);
         }
@@ -178,9 +203,10 @@ export function draft_reducer(draft, action)
             if (!(action.id in draft.form.stations))
                 return draft;
             const removed = station_paths(action.id);
+            const form = remove_station(draft.form, action.id);
             return change(draft, {
-                form: remove_station(draft.form, action.id),
-                starred: without_paths(draft.starred, removed),
+                form: form,
+                starred: settle_route_stars(without_paths(draft.starred, removed), form),
                 hints: without_paths(draft.hints, removed),
             });
         }
@@ -188,8 +214,12 @@ export function draft_reducer(draft, action)
         case "add_route":
             return with_form(draft, add_route(draft.form, action.from, action.to));
 
+        // the route's star goes with it, and so does the last one left's (it becomes everyone)
         case "remove_route":
-            return with_form(draft, remove_route(draft.form, action.from, action.to));
+        {
+            const form = remove_route(draft.form, action.from, action.to);
+            return change(draft, { form: form, starred: settle_route_stars(draft.starred, form) });
+        }
 
         // a station (or the Entrance or Exit) dropped after dragging it on the map (the others stay where they're drawn)
         case "move_station":

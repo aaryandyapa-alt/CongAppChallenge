@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 
-import { build_user_message, check_answers, EXTRACTION_SCHEMA, extraction_to_schema, SYSTEM_PROMPT } from "../../lib/ai_extraction.js";
+import { build_user_message, check_answers, extraction_setup, extraction_to_schema, request_version } from "../../lib/ai_extraction.js";
 import { check_rate_limit } from "../../lib/rate_limit.js";
 
 /**
@@ -8,7 +8,9 @@ import { check_rate_limit } from "../../lib/rate_limit.js";
  * Expo dev server during development and on EAS Hosting when deployed, never on the phone. The Claude API key is
  * read from the server's environment (ANTHROPIC_API_KEY), so it never ships inside the app.
  *
- * Request:  { answers: { steps, workers, times, arrivals, hours } }
+ * Request:  { answers: { steps, workers, times, arrivals, hours }, version? }
+ *           version 2 (apps that can show branching routes) lets the answer have routes; without it (older apps)
+ *           the answer is always a straight line, exactly as before (see request_version in src/lib/ai_extraction.js)
  * Response: { schema, missing_fields } (see extraction_to_schema in src/lib/ai_extraction.js)
  *
  * Setup:
@@ -52,6 +54,9 @@ export async function POST(request)
     if (!process.env.ANTHROPIC_API_KEY)
         return Response.json({ error: "The server has no Claude API key set up." }, { status: 500 });
 
+    const version = request_version(body);
+    const setup = extraction_setup(version);
+
     // reads ANTHROPIC_API_KEY from the environment
     const client = new Anthropic();
     let response;
@@ -60,12 +65,12 @@ export async function POST(request)
         response = await client.messages.create({
             model: MODEL,
             max_tokens: 8000,
-            system: SYSTEM_PROMPT,
+            system: setup.system,
             output_config: {
                 // a simple extraction: low effort keeps it quick and cheap
                 effort: "low",
                 // structured outputs: the reply is guaranteed to be JSON in this shape
-                format: { type: "json_schema", schema: EXTRACTION_SCHEMA },
+                format: { type: "json_schema", schema: setup.schema },
             },
             messages: [{ role: "user", content: build_user_message(body["answers"]) }],
         });
@@ -97,5 +102,5 @@ export async function POST(request)
         return Response.json({ error: "The AI's reply wasn't valid JSON." }, { status: 502 });
     }
 
-    return Response.json(extraction_to_schema(extraction));
+    return Response.json(extraction_to_schema(extraction, version));
 }

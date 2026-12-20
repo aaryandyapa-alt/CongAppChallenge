@@ -20,7 +20,7 @@ const LIGHT_COLORS = {
     accent: "#7FD46A",
     accent_text: "#4C7F40",        // green icons, outlines and larger green text (user's chosen green)
     accent_deep: "#3F6F34",        // small green text, like the uppercase labels (5:1 even on a glow)
-    accent_light: "#EAF7E5",       // selected list rows, changed stations in the path diagram
+    accent_light: "#EAF7E5",       // selected list rows, changed stations in the results list and on the map
     accent_tint: "rgba(127, 212, 106, 0.18)",  // soft lime washes: tinted chips, icon circles
     accent_tint_strong: "rgba(127, 212, 106, 0.28)",  // the active tab's pill
     accent_disabled: "#C9EBBF",    // a disabled lime button

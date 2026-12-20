@@ -84,6 +84,15 @@ export default function SavedRunScreen()
                 </View>
                 {/* the same summary the user saw before simulating; a saved run has no problems to show */}
                 <SummaryPage draft={{ form: form, mode: mode }} errors={{}} saved />
+                {/* the same stations and routes on the flow's map, only for looking */}
+                <OutlineButton
+                    label="View on the map"
+                    icon="git-network-outline"
+                    on_press={() => router.push({ pathname: "/run-map", params: { name: name } })}
+                    compact
+                    style={styles.map_button}
+                    hint="Shows this run's stations and routes on a map"
+                />
             </ScrollView>
 
             <BottomBar on_height={set_bar_height}>
@@ -128,6 +137,7 @@ const make_styles = ({ COLORS }) => StyleSheet.create({
         ...CENTERED_TEXT,
     },
     row: { flexDirection: "row", gap: 10 },
+    map_button: { marginTop: 14, alignSelf: "center" },
     half: { flex: 1 },
     missing: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
     missing_text: { fontFamily: FONTS.regular, fontSize: 17, color: COLORS.text, textAlign: "center" },

@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import PathDiagram, { variance_text } from "../components/PathDiagram.js";
-import { station_list } from "../lib/flow.js";
+import OutlineButton from "../components/OutlineButton.js";
+import { scenario_rows } from "../lib/result_rows.js";
 import { BALANCE_EXPLAINED, compared_with_current, measures, scenario_sentence, TITLES } from "../lib/result_sentences.js";
+import StationRows from "./StationRows.js";
 import { CENTERED_TEXT, FONTS, RADIUS } from "../components/theme.js";
 import { useThemedStyles } from "../components/ThemeContext.js";
 
@@ -13,8 +14,9 @@ import { useThemedStyles } from "../components/ThemeContext.js";
  * @param {object} output - The run's output.json.
  * @param {object} form - The run's input as a form (schema_to_form), for station names, minutes and variance.
  * @param {boolean} pro - The run was made in Pro mode.
+ * @param {Function} on_map - "View on the map": opens this setup on the flow's map.
  */
-export default function ScenarioPage({ scenario_key, output, form, pro })
+export default function ScenarioPage({ scenario_key, output, form, pro, on_map })
 {
     const styles = useThemedStyles(make_styles);
     const scenario = output[scenario_key];
@@ -24,16 +26,8 @@ export default function ScenarioPage({ scenario_key, output, form, pro })
     const headline_key = scenario_key === "current" ? "mean_wait" : scenario_key;
     const others = Object.keys(all).filter((k) => k !== headline_key);
 
-    // in list order, which the results' workers and utilization follow
-    const diagram = station_list(form).map((s, i) => ({
-        name: s.name,
-        workers: scenario["workers"][i],
-        minutes: s.minutes,
-        variance: variance_text(s, pro),
-        change: scenario_key === "current" ? 0 : scenario["workers"][i] - current["workers"][i],
-        // missing in runs saved before utilization was added; PathDiagram then leaves the line out
-        busy: scenario["metrics"]["utilization"]?.[i] ?? undefined,
-    }));
+    // the stations in the order people meet them, each with its own numbers from the results
+    const rows = scenario_rows(form, scenario, current);
 
     return (
         <>
@@ -62,7 +56,9 @@ export default function ScenarioPage({ scenario_key, output, form, pro })
             <Text style={styles.note}>{BALANCE_EXPLAINED}</Text>
 
             <Text style={styles.heading}>{scenario_key === "current" ? "How your workers are split now" : "How to split your workers"}</Text>
-            <PathDiagram stations={diagram} />
+            <StationRows rows={rows} pro={pro} />
+            {/* the same setup on the flow's map, a smaller button since the list says it all */}
+            <OutlineButton label="View on the map" icon="git-network-outline" on_press={on_map} compact style={styles.map_button} hint="Shows this setup's workers on a map of your flow" />
         </>
     );
 }
@@ -93,4 +89,5 @@ const make_styles = ({ COLORS, EYEBROW, CARD_SHADOW }) => StyleSheet.create({
     other_value: { fontSize: 18, fontFamily: FONTS.bold, color: COLORS.text },
     note: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.text_faint, marginTop: 10, marginBottom: 24, paddingHorizontal: 4 },
     heading: { ...EYEBROW, marginBottom: 4, paddingHorizontal: 4 },
+    map_button: { marginTop: 8, alignSelf: "center" },
 });
