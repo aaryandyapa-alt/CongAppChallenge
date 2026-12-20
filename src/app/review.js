@@ -14,7 +14,6 @@ import { build_pages, page_status } from "../lib/review_pages.js";
 import DayPage from "../review/DayPage.js";
 import FlowPage from "../review/FlowPage.js";
 import SimSettingsPage from "../review/SimSettingsPage.js";
-import StationPage from "../review/StationPage.js";
 import SummaryPage from "../review/SummaryPage.js";
 import { useDraftRun } from "../state/DraftRunContext.js";
 import { useSettings } from "../state/SettingsContext.js";
@@ -57,9 +56,7 @@ export default function ReviewScreen()
     if (page.kind === "day")
         content = <DayPage {...props} />;
     else if (page.kind === "flow")
-        content = <FlowPage {...props} on_open={(id) => go_to_page(pages.findIndex((p) => p.id === id))} />;
-    else if (page.kind === "station")
-        content = <StationPage {...props} id={page.id} />;
+        content = <FlowPage {...props} />;
     else if (page.kind === "sim")
         content = <SimSettingsPage {...props} />;
     else

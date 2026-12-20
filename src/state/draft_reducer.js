@@ -1,6 +1,6 @@
 "use strict";
 
-import { ENTRANCE, EXIT, add_route, add_station, flow_order, move_station, new_station_id, remove_route, remove_station, routes_out, station_ids } from "../lib/flow.js";
+import { add_route, add_station, fill_route, move_station, remove_route, remove_station, set_route_percent, station_ids } from "../lib/flow.js";
 import { MAX_STATIONS } from "../lib/flow_checks.js";
 import { blank_form, blank_station, schema_to_form } from "../lib/form_to_schema.js";
 
@@ -17,15 +17,20 @@ import { blank_form, blank_station, schema_to_form } from "../lib/form_to_schema
  *   form,                    // see lib/form_to_schema.js
  *   starred,                 // form paths like "stations.s2.minutes" -> true, for fields the AI couldn't fill;
  *                            // a field's star clears as soon as the user sets it (even to the same value)
- *   undo,                    // { label, form, starred, hints } just before the last removal, for its Undo button; null if none
+ *   history,                 // while the flow editor is open: { past, future, typing }, for its Undo and Redo buttons
+ *                            // (null otherwise). past and future hold { form, starred, hints } snapshots, newest last;
+ *                            // typing is the path of the box last typed in, so a run of typing undoes in one step
  *   answers,                 // Simple mode: the five question answers, once submitted (missing before then)
  *   finished,                // true once the simulation is done and the run is saved (missing before then)
  * }
  */
 
+// how many steps Undo can go back
+export const HISTORY_LIMIT = 100;
+
 function new_draft(name, mode, start_state, form, starred)
 {
-    return { name: name, mode: mode, start_state: start_state, page: 0, form: form, starred: starred, undo: null };
+    return { name: name, mode: mode, start_state: start_state, page: 0, form: form, starred: starred, history: null };
 }
 
 // a copy of obj with the value at path (a list of keys) replaced; only the objects along the path are copied
@@ -54,50 +59,29 @@ const station_paths = (id) => (path) =>
     return (kind === "stations" && a === id) || (kind === "routes" && (a === id || b === id));
 };
 
-// the draft after a removal: the new form, with an Undo that puts everything back as it was
-function with_undo(draft, label, form, removed_paths)
-{
-    return {
-        ...draft,
-        form: form,
-        starred: without_paths(draft.starred, removed_paths),
-        hints: without_paths(draft.hints, removed_paths),
-        undo: { label: label, form: draft.form, starred: draft.starred, hints: draft.hints },
-    };
-}
-
-// any other change to the form: a removal can't be undone after it (the Undo would also undo the change)
-const with_form = (draft, form) => ({ ...draft, form: form, undo: null });
+const snapshot = (draft) => ({ form: draft.form, starred: draft.starred, hints: draft.hints });
 
 /**
- * TEMPORARY (until the flow editor, step 4 of the branching plan): the old "Number of stations" box, kept so the
- * current review pages still work. Makes the flow a straight line of n stations, adding blank ones at the end or
- * removing the last ones. Only meant for straight lines, which is all those pages can make.
+ * The draft after a change: changed holds the new form (and starred / hints, if they changed too).
+ * While the editor is open, the draft as it was goes on the Undo history, and Redo is cleared.
+ * typing is the box's path when the change is typing in a box: more typing in the same box joins the same step.
  */
-function set_station_count(form, n)
+function change(draft, changed, typing = null)
 {
-    const wanted = Math.min(n, MAX_STATIONS);
-    let order = flow_order(form);
-    while (order.length > wanted)
-    {
-        const last = order.pop();
-        form = remove_station(form, last);
-        const before = order.at(-1) ?? ENTRANCE;
-        if (routes_out(form, before).length === 0)
-            form = add_route(form, before, EXIT);
-    }
-    while (order.length < wanted)
-    {
-        const before = order.at(-1) ?? ENTRANCE;
-        const id = new_station_id(form);
-        form = add_station(form, id, blank_station());
-        form = remove_route(form, before, EXIT);
-        form = add_route(form, before, id);
-        form = add_route(form, id, EXIT);
-        order.push(id);
-    }
-    return form;
+    const out = { ...draft, ...changed };
+    if (out.form === draft.form && out.starred === draft.starred && out.hints === draft.hints)
+        return draft;
+    const h = draft.history;
+    if (!h)
+        return out;
+    if (typing !== null && h.typing === typing)
+        return { ...out, history: { ...h, future: [] } };
+    const past = [...h.past, snapshot(draft)].slice(-HISTORY_LIMIT);
+    return { ...out, history: { past: past, future: [], typing: typing } };
 }
+
+// the draft after a change made only to the form
+const with_form = (draft, form) => change(draft, { form: form });
 
 export function draft_reducer(draft, action)
 {
@@ -143,10 +127,16 @@ export function draft_reducer(draft, action)
             return new_draft(draft.name, draft.mode, start_state, result.form, result.starred);
         }
 
-        // one box: a path like "basics.open_time", "stations.s2.minutes" or "routes.s1.s3" (a route's percent)
+        // one box: a path like "basics.open_time", "stations.s2.minutes" or "routes.s1.s3" (a route's percent; with
+        // two routes out, the other one becomes the rest, see set_route_percent)
         case "edit_field":
         {
-            const form = set_path(draft.form, action.path.split("."), action.value);
+            const keys = action.path.split(".");
+            // the same value again changes nothing (unless it confirms a star, below)
+            const same = Object.is(keys.reduce((o, k) => o?.[k], draft.form), action.value);
+            const form = same ? draft.form : keys[0] === "routes" && keys.length === 3
+                ? set_route_percent(draft.form, keys[1], keys[2], action.value)
+                : set_path(draft.form, keys, action.value);
 
             // a starred field loses its star as soon as the user deliberately sets it, even to the value it already had:
             // choosing the AI's guess again in a dropdown (or tapping the AM / PM already chosen) confirms the guess.
@@ -158,22 +148,15 @@ export function draft_reducer(draft, action)
                 delete starred[action.path];
             }
 
-            return { ...with_form(draft, form), starred: starred };
+            return change(draft, { form: form, starred: starred }, action.path);
         }
 
-        // TEMPORARY: see set_station_count above
-        case "set_station_count":
-        {
-            if (!Number.isInteger(action.count) || action.count < 1)
-                return draft;
-            const form = set_station_count(draft.form, action.count);
-            const kept = new Set(station_ids(form));
-            const removed = (path) => path.startsWith("stations.") && !kept.has(path.split(".")[1]);
-            return { ...with_form(draft, form), starred: without_paths(draft.starred, removed), hints: without_paths(draft.hints, removed) };
-        }
+        // tapping a blank route percentage: it becomes what's left to reach 100
+        case "fill_route":
+            return with_form(draft, fill_route(draft.form, action.from, action.to));
 
         // a new blank station with no routes (none past MAX_STATIONS); action.id must be new_station_id(form),
-        // worked out by the caller so it can select the new station. position is where the map puts it (optional)
+        // worked out by the caller so it can open the new station. position is where the map puts it (optional)
         case "add_station":
         {
             if (station_ids(draft.form).length >= MAX_STATIONS || action.id in draft.form.stations)
@@ -181,24 +164,24 @@ export function draft_reducer(draft, action)
             return with_form(draft, add_station(draft.form, action.id, blank_station(), action.position ?? null));
         }
 
+        // removes a station with its routes, stars and practice hints (Undo puts them all back)
         case "remove_station":
         {
             if (!(action.id in draft.form.stations))
                 return draft;
-            const name = draft.form.stations[action.id].name?.trim();
-            return with_undo(draft, `Removed ${name ? name : "station"}`, remove_station(draft.form, action.id), station_paths(action.id));
+            const removed = station_paths(action.id);
+            return change(draft, {
+                form: remove_station(draft.form, action.id),
+                starred: without_paths(draft.starred, removed),
+                hints: without_paths(draft.hints, removed),
+            });
         }
 
         case "add_route":
             return with_form(draft, add_route(draft.form, action.from, action.to));
 
         case "remove_route":
-        {
-            if (!(action.to in (draft.form.routes[action.from] ?? {})))
-                return draft;
-            const path = `routes.${action.from}.${action.to}`;
-            return with_undo(draft, "Removed route", remove_route(draft.form, action.from, action.to), (p) => p === path);
-        }
+            return with_form(draft, remove_route(draft.form, action.from, action.to));
 
         // a station dropped after dragging it on the map
         case "move_station":
@@ -208,18 +191,35 @@ export function draft_reducer(draft, action)
         case "set_layout":
             return with_form(draft, { ...draft.form, layout: action.layout });
 
-        // puts back what the last removal took away
+        // the flow editor opened: Undo and Redo start from here
+        case "start_editing":
+            return { ...draft, history: { past: [], future: [], typing: null } };
+
+        // the flow editor closed: its history goes with it
+        case "stop_editing":
+            return draft.history ? { ...draft, history: null } : draft;
+
         case "undo":
         {
-            if (!draft.undo)
+            const h = draft.history;
+            if (!h || h.past.length === 0)
                 return draft;
-            const { form, starred, hints } = draft.undo;
-            return { ...draft, form: form, starred: starred, hints: hints, undo: null };
+            return {
+                ...draft, ...h.past.at(-1),
+                history: { past: h.past.slice(0, -1), future: [...h.future, snapshot(draft)], typing: null },
+            };
         }
 
-        // the Undo button went away without being used
-        case "drop_undo":
-            return draft.undo ? { ...draft, undo: null } : draft;
+        case "redo":
+        {
+            const h = draft.history;
+            if (!h || h.future.length === 0)
+                return draft;
+            return {
+                ...draft, ...h.future.at(-1),
+                history: { past: [...h.past, snapshot(draft)], future: h.future.slice(0, -1), typing: null },
+            };
+        }
 
         // Next, tapping a progress circle and Back all go through here
         case "go_to_page":

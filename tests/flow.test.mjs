@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { add_route, add_station, flow_order, move_station, new_station_id, reachable, remove_route, remove_station, routes_out, station_ids, station_list, visit_shares } from "../src/lib/flow.js";
+import { add_route, add_station, fill_route, flow_order, leads_to, move_station, new_station_id, reachable, remove_route, remove_station, route_balance, route_sources, route_targets, routes_in, routes_out, set_route_percent, station_ids, station_list, visit_shares } from "../src/lib/flow.js";
 import { check_flow, MAX_STATIONS } from "../src/lib/flow_checks.js";
 import { blank_form, blank_station } from "../src/lib/form_to_schema.js";
 
@@ -284,4 +284,103 @@ test("a loop nothing leads to is marked as a loop and unreachable", () =>
     form.routes.s5 = { s6: 100 };
     form.routes.s6 = { s5: 100 };
     assert.deepEqual(Object.keys(check_flow(form)).sort(), ["flow.s5.loop", "flow.s5.reach", "flow.s6.loop", "flow.s6.reach"]);
+});
+
+// --- the editor's helpers ------------------------------------------------------------------------------------------
+
+test("leads_to follows routes, counting the start itself", () =>
+{
+    const form = DIAMOND();
+    assert.equal(leads_to(form, "s1", "s4"), true);
+    assert.equal(leads_to(form, "s2", "s3"), false);
+    assert.equal(leads_to(form, "s2", "s2"), true);
+    assert.equal(leads_to(form, "entrance", "exit"), true);
+});
+
+test("route_targets leaves out itself, existing routes and anything that would make a loop", () =>
+{
+    const form = DIAMOND();
+    // s2 already goes to s4; s1 leads to s2 (a loop); s3 is fine; the Exit is fine
+    assert.deepEqual(route_targets(form, "s2"), ["s3", "exit"]);
+    // s4 leads nowhere but the Exit, which it already goes to: every station leads to s4
+    assert.deepEqual(route_targets(form, "s4"), []);
+    assert.deepEqual(route_targets(form, "entrance"), ["s2", "s3", "s4", "exit"]);
+});
+
+test("route_sources leaves out the same routes, from the other end", () =>
+{
+    const form = DIAMOND();
+    form.stations.s5 = blank_station();
+    // into s5: the Entrance and every station are fine (s5 leads nowhere)
+    assert.deepEqual(route_sources(form, "s5"), ["entrance", "s1", "s2", "s3", "s4"]);
+    // into s2: s1 already does; s4 would make a loop (s2 leads to s4); s3 and the new s5 are fine
+    assert.deepEqual(route_sources(form, "s2"), ["entrance", "s3", "s5"]);
+});
+
+test("route_targets and route_sources never offer a route that check_flow calls a loop", () =>
+{
+    const form = DIAMOND();
+    form.stations.s5 = blank_station();
+    form.routes.s5 = { s4: 100 };
+    form.routes.s1 = { s2: 60, s3: 20, s5: 20 };
+    for (const from of ["entrance", ...station_ids(form)])
+    {
+        for (const to of route_targets(form, from))
+        {
+            const errors = check_flow(add_route(form, from, to));
+            assert.equal(Object.keys(errors).some((k) => k.endsWith(".loop")), false, `${from} -> ${to}`);
+        }
+    }
+    for (const to of station_ids(form))
+    {
+        for (const from of route_sources(form, to))
+            assert.equal(Object.keys(check_flow(add_route(form, from, to))).some((k) => k.endsWith(".loop")), false, `${from} -> ${to}`);
+    }
+});
+
+test("routes_in lists what leads to a station, in flow order", () =>
+{
+    assert.deepEqual(routes_in(DIAMOND(), "s4"), ["s2", "s3"]);
+    assert.deepEqual(routes_in(DIAMOND(), "s1"), ["entrance"]);
+});
+
+test("route_balance counts the filled boxes and what's left (or over)", () =>
+{
+    const form = flow(["s1", "s2", "s3", "s4"], { s1: { s2: 33.3, s3: 33.3, s4: null } });
+    assert.deepEqual(route_balance(form, "s1"), { filled: 2, left: 33.4 });
+    form.routes.s1.s4 = 50;
+    assert.deepEqual(route_balance(form, "s1"), { filled: 3, left: -16.6 });
+    assert.deepEqual(route_balance(form, "s2"), { filled: 0, left: 100 });
+});
+
+test("set_route_percent: with two routes the other becomes the rest", () =>
+{
+    const form = flow(["s1", "s2", "s3"], { s1: { s2: 50, s3: 50 } });
+    assert.deepEqual(set_route_percent(form, "s1", "s2", 72.5).routes.s1, { s2: 72.5, s3: 27.5 });
+    assert.deepEqual(set_route_percent(form, "s1", "s3", 33.3).routes.s1, { s2: 66.7, s3: 33.3 });
+    // nothing left over (or over 100, or blank): the other is left alone
+    for (const v of [0, 100, 150, null, NaN])
+        assert.equal(set_route_percent(form, "s1", "s2", v).routes.s1.s3, 50, String(v));
+});
+
+test("set_route_percent: with one or three routes, the others are never changed", () =>
+{
+    const three = flow(["s1", "s2", "s3", "s4"], { s1: { s2: 50, s3: 25, s4: 25 } });
+    assert.deepEqual(set_route_percent(three, "s1", "s2", 10).routes.s1, { s2: 10, s3: 25, s4: 25 });
+    const one = flow(["s1", "s2"], { s1: { s2: 100 } });
+    assert.deepEqual(set_route_percent(one, "s1", "s2", 40).routes.s1, { s2: 40 });
+    // a route that isn't there
+    assert.equal(set_route_percent(one, "s1", "exit", 40), one);
+});
+
+test("fill_route fills a blank box with what's left, and only a blank one", () =>
+{
+    const form = flow(["s1", "s2", "s3", "s4"], { s1: { s2: 60, s3: null, s4: null } });
+    // a box with a number is never changed, even with something left to place
+    assert.equal(fill_route(form, "s1", "s2"), form);
+    const filled = fill_route(form, "s1", "s3");
+    assert.deepEqual(filled.routes.s1, { s2: 60, s3: 40, s4: null });
+    assert.equal(fill_route(filled, "s1", "s4"), filled);
+    assert.equal(fill_route(filled, "s1", "s2"), filled);
+    assert.equal(fill_route(filled, "s1", "exit"), filled);
 });

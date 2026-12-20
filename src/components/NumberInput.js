@@ -24,8 +24,9 @@ const to_text = (value) => value === null || value === undefined ? "" : String(v
  * @param {string} suffix - Shown after the box, like "mins" or "per hour".
  * @param {boolean} has_error - Outlines the box in red.
  * @param {string} label - Read out by screen readers.
+ * @param {Function} on_focus - Called when the box is tapped into (optional).
  */
-export default function NumberInput({ value, on_change, whole = false, suffix, has_error = false, label })
+export default function NumberInput({ value, on_change, whole = false, suffix, has_error = false, label, on_focus })
 {
     const { STARRED_BOX } = useTheme();
     const styles = useThemedStyles(make_styles);
@@ -63,6 +64,7 @@ export default function NumberInput({ value, on_change, whole = false, suffix, h
                 onChangeText={handle_change}
                 inputMode={whole ? "numeric" : "decimal"}
                 maxLength={7}
+                onFocus={on_focus}
                 accessibilityLabel={label}
             />
             {suffix ? <Text style={styles.suffix}>{suffix}</Text> : null}

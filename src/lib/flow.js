@@ -141,6 +141,109 @@ export function visit_shares(form)
     return share;
 }
 
+// can a customer get from start to target by following routes? (start itself counts)
+export function leads_to(form, start, target)
+{
+    const seen = new Set();
+    const stack = [start];
+    while (stack.length !== 0)
+    {
+        const id = stack.pop();
+        if (id === target)
+            return true;
+        if (id === EXIT || seen.has(id))
+            continue;
+        seen.add(id);
+        for (const [to] of routes_out(form, id))
+            stack.push(to);
+    }
+    return false;
+}
+
+// a route from -> to that could be added: not already there, not to itself, and not closing a loop
+function route_allowed(form, from, to)
+{
+    if (from === to || from === EXIT || to === ENTRANCE || to in (form.routes[from] ?? {}))
+        return false;
+    // a route back to a station that leads here would let customers go round forever
+    return to === EXIT || from === ENTRANCE || !leads_to(form, to, from);
+}
+
+/**
+ * Where a new route out of from could go, in flow order with the Exit last (for the editor's "add a route" choices).
+ * Leaves out stations already routed to, from itself, and any that would make a loop.
+ */
+export function route_targets(form, from)
+{
+    return [...flow_order(form), EXIT].filter((to) => route_allowed(form, from, to));
+}
+
+/**
+ * Where a new route into to could come from, with the Entrance first and then flow order (the editor's
+ * "people come here from" choices). Leaves out the same routes as route_targets.
+ */
+export function route_sources(form, to)
+{
+    return [ENTRANCE, ...flow_order(form)].filter((from) => route_allowed(form, from, to));
+}
+
+// the stations (and the Entrance) with a route into id, in flow order
+export function routes_in(form, id)
+{
+    return [ENTRANCE, ...flow_order(form)].filter((from) => id in (form.routes[from] ?? {}));
+}
+
+// drops floating-point dust, like 100 - 33.3 - 33.3 = 33.400000000000006
+const tidy = (v) => Number(v.toFixed(6));
+
+/**
+ * How the percentages out of from stand, for the line under its boxes: { filled, left }, where filled counts the
+ * boxes with a number in them and left is 100 minus their total (negative when they're over 100).
+ */
+export function route_balance(form, from)
+{
+    let used = 0;
+    let filled = 0;
+    for (const [, p] of routes_out(form, from))
+    {
+        if (Number.isFinite(p))
+        {
+            used += p;
+            filled++;
+        }
+    }
+    return { filled: filled, left: tidy(100 - used) };
+}
+
+/**
+ * Sets one route's percentage. With exactly two routes out, the other one becomes the rest (so nobody has to do the
+ * sum), as long as the new value leaves something for it (more than 0 and less than 100). With three or more, the
+ * others are never changed.
+ */
+export function set_route_percent(form, from, to, value)
+{
+    const out = form.routes[from] ?? {};
+    if (!(to in out))
+        return form;
+    const next = { ...out, [to]: value };
+    const others = Object.keys(out).filter((k) => k !== to);
+    if (others.length === 1 && Number.isFinite(value) && value > 0 && value < 100)
+        next[others[0]] = tidy(100 - value);
+    return with_routes_out(form, from, next);
+}
+
+/**
+ * Fills a blank route percentage with what's left to reach 100, if anything is (tapping a blank box).
+ */
+export function fill_route(form, from, to)
+{
+    const out = form.routes[from] ?? {};
+    if (!(to in out) || Number.isFinite(out[to]))
+        return form;
+    const { left } = route_balance(form, from);
+    return left > 0 ? with_routes_out(form, from, { ...out, [to]: left }) : form;
+}
+
 // --- edits: each returns a new form and leaves the one given unchanged ----------------------------------------------
 
 // a copy of form with routes[from] replaced (removed if empty)
