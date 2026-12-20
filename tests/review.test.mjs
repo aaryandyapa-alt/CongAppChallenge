@@ -19,31 +19,20 @@ const items_of = (draft) => check_items(draft.form, check_form(draft.form, draft
 
 // --- pages ---------------------------------------------------------------------------------------------------------
 
-test("Simple pages: Your day, Your flow, a page per station in flow order, Summary", () =>
+test("Simple pages: Your day, Your flow, Summary", () =>
 {
-    const pages = build_pages(run(duplicate()));
-    assert.deepEqual(pages.map((p) => p.name), ["Your day", "Your flow", "Station 1 of 3", "Station 2 of 3", "Station 3 of 3", "Summary"]);
-    assert.deepEqual(pages.filter((p) => p.kind === "station").map((p) => p.id), ["s1", "s2", "s3"]);
+    assert.deepEqual(build_pages(run(duplicate())).map((p) => p.name), ["Your day", "Your flow", "Summary"]);
 });
 
 test("Pro adds Simulation settings before the Summary", () =>
 {
-    const pages = build_pages(run(duplicate("pro")));
-    assert.deepEqual(pages.slice(-2).map((p) => p.kind), ["sim", "summary"]);
+    assert.deepEqual(build_pages(run(duplicate("pro"))).map((p) => p.kind), ["day", "flow", "sim", "summary"]);
 });
 
-test("a new run has just Your day, Your flow and the Summary", () =>
+test("the pages don't depend on the stations (they're edited in the flow editor)", () =>
 {
     const pages = build_pages(run({ type: "begin_run", name: "x", mode: "simple" }));
     assert.deepEqual(pages.map((p) => p.kind), ["day", "flow", "summary"]);
-});
-
-test("station pages follow the order customers meet them, not the list order", () =>
-{
-    let draft = run(duplicate());
-    // s3 now comes before s2: entrance -> s1 -> s3 -> s2 -> exit
-    draft = { ...draft, form: { ...draft.form, routes: { entrance: { s1: 100 }, s1: { s3: 100 }, s3: { s2: 100 }, s2: { exit: 100 } } } };
-    assert.deepEqual(build_pages(draft).filter((p) => p.kind === "station").map((p) => p.id), ["s1", "s3", "s2"]);
 });
 
 test("progress circles: red for problems, amber for guesses, problems first", () =>
@@ -52,18 +41,13 @@ test("progress circles: red for problems, amber for guesses, problems first", ()
     schema["stations"][1]["workers"] = null;   // starred: stations.s2.workers
     schema["arrival_pattern"]["avg_arrivals_per_hour"] = null;   // starred: arrivals.per_hour
     let draft = run({ type: "begin_run", name: "x", mode: "simple" }, { type: "fill_from_ai", schema: schema });
+    let errors = check_form(draft.form, "simple");
+    const status = (d, e) => Object.fromEntries(build_pages(d).map((p) => [p.name, page_status(p, e, d.starred)]));
+    // Your flow covers every station: s2 is starred
+    assert.deepEqual(status(draft, errors), { "Your day": "starred", "Your flow": "starred", "Summary": null });
     draft = draft_reducer(draft, { type: "edit_field", path: "stations.s3.minutes", value: null });
-    const errors = check_form(draft.form, "simple");
-    const status = Object.fromEntries(build_pages(draft).map((p) => [p.name, page_status(p, errors, draft.starred)]));
-    assert.deepEqual(status, {
-        "Your day": "starred",
-        // Your flow covers every station: s3 has a problem
-        "Your flow": "error",
-        "Station 1 of 3": null,
-        "Station 2 of 3": "starred",
-        "Station 3 of 3": "error",
-        "Summary": null,
-    });
+    errors = check_form(draft.form, "simple");
+    assert.deepEqual(status(draft, errors), { "Your day": "starred", "Your flow": "error", "Summary": null });
 });
 
 test("route and flow problems color the Your flow circle", () =>
@@ -101,9 +85,12 @@ test("station problems are listed by name in flow order, box problems counted, t
     draft = draft_reducer(draft, { type: "edit_field", path: "stations.s3.minutes", value: null });
     draft = draft_reducer(draft, { type: "edit_field", path: "stations.s3.name", value: "" });
     draft = draft_reducer(draft, { type: "edit_field", path: "stations.s2.minutes", value: -1 });
-    // s1 sends 40% to the Exit too, so its routes add up to 140%
+    // s1 also sends 10% to s3 and 30% to the Exit, so its three routes add up to 140%
+    // (with three routes, typing one never changes the others)
+    draft = draft_reducer(draft, { type: "add_route", from: "s1", to: "s3" });
     draft = draft_reducer(draft, { type: "add_route", from: "s1", to: "exit" });
-    draft = draft_reducer(draft, { type: "edit_field", path: "routes.s1.exit", value: 40 });
+    draft = draft_reducer(draft, { type: "edit_field", path: "routes.s1.s3", value: 10 });
+    draft = draft_reducer(draft, { type: "edit_field", path: "routes.s1.exit", value: 30 });
 
     const s1 = SAMPLE["stations"][0]["label"];
     const s2 = SAMPLE["stations"][1]["label"];
