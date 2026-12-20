@@ -11,7 +11,7 @@ import { ENTRANCE, EXIT, routes_out, station_ids } from "./flow.js";
  *   arrivals: { type, per_hour, peak_time, burst_level, burst_frac },    // type is "consistent" or "bursty"
  *   stations: { s1: { name, customer_led, workers, minutes, variance_level, distribution, stddev }, ... },
  *   routes:   { entrance: { s1: 100 }, s1: { s2: 60, s3: 40 }, ... },  // percent as typed; see lib/flow.js
- *   layout:   { s1: { x, y }, ... } or null,                            // where the map draws each station
+ *   layout:   { s1: { x, y }, ..., entrance?, exit? } or null,          // where the map draws each box
  *   sim:      { replications, seed },
  * }
  * Form paths name a field by its keys, like "stations.s2.minutes" or "routes.s1.s3" (a route's percent).
@@ -233,8 +233,10 @@ export function schema_to_form(schema)
             form.layout = {};
             for (const [old_id, position] of Object.entries(layout))
             {
-                if (new_id.has(old_id))
-                    form.layout[new_id.get(old_id)] = { x: position?.["x"] ?? 0, y: position?.["y"] ?? 0 };
+                // stations get their new ids; a moved Entrance or Exit keeps its place too
+                const id = old_id === ENTRANCE || old_id === EXIT ? old_id : new_id.get(old_id);
+                if (id !== undefined)
+                    form.layout[id] = { x: position?.["x"] ?? 0, y: position?.["y"] ?? 0 };
             }
         }
     }

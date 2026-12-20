@@ -66,16 +66,16 @@ export default function FlowPreview({ form, errors = {}, starred = {}, on_open =
     );
 }
 
-// "2 workers · 3 min", or "Customer-led · 3 min"
-function station_text(s)
+// "2 workers · 3 min", or "Customer-led · 3 min" (also on the map's boxes, flow/FlowMap.js)
+export function station_text(s)
 {
     const workers = s.customer_led ? "Customer-led" : s.workers === 1 ? "1 worker" : `${s.workers ?? "–"} workers`;
     const minutes = typeof s.minutes === "number" && !Number.isNaN(s.minutes) ? s.minutes : "–";
     return `${workers}  ·  ${minutes} min`;
 }
 
-// "Goes to Food", or "Goes to Food 60%  ·  Clothes 40%" when there's a choice
-function routes_text(form, from)
+// "Goes to Food", or "Goes to Food 60%  ·  Clothes 40%" when there's a choice (also read out on the map)
+export function routes_text(form, from)
 {
     const out = routes_out(form, from);
     if (out.length === 0)

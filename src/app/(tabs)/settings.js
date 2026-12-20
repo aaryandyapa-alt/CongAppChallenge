@@ -47,6 +47,11 @@ const SWITCHES = [
         label: "Keep the Next button above the keyboard",
         note: "Turn off on small screens to see more of the page while typing. Close the keyboard to reach the button.",
     },
+    {
+        key: "drop_on_line",
+        label: "Drop a station on a line to put it in between",
+        note: "In the flow editor's map. Turn off if it gets in the way; Put between in a station's details still works.",
+    },
 ];
 
 /**

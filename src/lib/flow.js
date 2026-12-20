@@ -345,3 +345,68 @@ export function move_station(form, id, position)
 {
     return { ...form, layout: { ...(form.layout ?? {}), [id]: position } };
 }
+
+// --- putting a station in between two others ------------------------------------------------------------------------
+
+/**
+ * Can station id be put on the route from -> to (so people go from -> id -> to instead)? Only on a route that's
+ * there, not touching id itself, and only if it wouldn't make a loop. id keeps any routes it already has, so with
+ * those a loop is possible: id already leading back to from, or to already leading to id.
+ * (The route being split can't be part of either path unless the flow already loops, so it needn't be left out.)
+ */
+export function can_insert(form, id, from, to)
+{
+    if (!(id in form.stations) || from === id || to === id || !(to in (form.routes[from] ?? {})))
+        return false;
+    return !leads_to(form, id, from) && !leads_to(form, to, id);
+}
+
+/**
+ * The routes station id could be put on (see can_insert), as [from, to] pairs: the Entrance's routes first, then
+ * each station's in flow order. For the details sheet's "Put between" choices, which do what dropping it on a line does.
+ */
+export function insert_choices(form, id)
+{
+    const pairs = [];
+    for (const from of [ENTRANCE, ...flow_order(form)])
+    {
+        for (const [to] of routes_out(form, from))
+        {
+            if (can_insert(form, id, from, to))
+                pairs.push([from, to]);
+        }
+    }
+    return pairs;
+}
+
+/**
+ * Puts station id on the route from -> to: from -> to is replaced by from -> id (taking its percent, in the same
+ * place in from's list) and id -> to is added. id keeps the routes it already had (dropping a connected station on a
+ * line is a quick way to give it more routes): if from already went to id, the two percents are added together; if
+ * id already went to to, that route stays as it was; otherwise id -> to is added like any new route (100% when it's
+ * id's only route out). Does nothing when can_insert says no.
+ */
+export function insert_station(form, id, from, to)
+{
+    if (!can_insert(form, id, from, to))
+        return form;
+    const percent = form.routes[from][to];
+    const before = form.routes[from][id];
+    let joined = percent;
+    if (before !== undefined)
+        joined = Number.isFinite(before) && Number.isFinite(percent) ? tidy(before + percent) : before ?? percent;
+
+    // rebuilt so id takes to's place in the list (and isn't listed twice if it was there already)
+    const out = {};
+    for (const [k, p] of routes_out(form, from))
+    {
+        if (k === to)
+            out[id] = joined;
+        else if (k !== id)
+            out[k] = p;
+    }
+    let next = settle_single_route(with_routes_out(form, from, out), from);
+    if (!(to in (next.routes[id] ?? {})))
+        next = add_route(next, id, to);
+    return next;
+}
