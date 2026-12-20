@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import PrimaryButton from "../components/PrimaryButton.js";
@@ -41,38 +42,44 @@ export default function FlowPage({ draft, errors })
 
             {/* only when there's something to check: nothing at all shows when the flow is fine */}
             {items.length === 0 ? null : (
-                <>
+                <LayoutAnimationConfig skipEntering skipExiting>
                     <Text style={styles.heading}>Things to check</Text>
                     <View style={styles.items}>
-                        {items.map((item, i) =>
+                        {items.map((item) =>
                         {
                             const red = item.kind === "error";
-                            // a problem with the whole flow (like having no stations) opens the editor with no sheet
+                            // a problem with the whole flow (like having no stations) opens the editor with no sheet.
+                            // Fixed items fade away and the rest slide up
                             return (
-                                <Pressable
-                                    key={i}
-                                    onPress={() => open_editor(item.id)}
-                                    style={({ pressed }) => [styles.item, red ? styles.item_error : styles.item_starred, pressed && styles.pressed]}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={`${item.label}: ${item.text}`}
-                                    accessibilityHint="Opens the flow editor"
-                                >
-                                    <View style={[styles.icon, red ? styles.icon_error : styles.icon_starred]}>
-                                        <Text style={[styles.icon_text, red && styles.icon_text_error]}>{red ? "!" : "★"}</Text>
-                                    </View>
-                                    <Text style={styles.item_text}>
-                                        <Text style={styles.item_label}>{item.label}</Text>{"  "}{item.text}
-                                    </Text>
-                                    <Ionicons name="chevron-forward" size={18} color={COLORS.accent_text} />
-                                </Pressable>
+                                <Animated.View key={`${item.id}:${item.kind}:${item.text}`} entering={SHOW} exiting={HIDE} layout={SLIDE}>
+                                    <Pressable
+                                        onPress={() => open_editor(item.id)}
+                                        style={({ pressed }) => [styles.item, red ? styles.item_error : styles.item_starred, pressed && styles.pressed]}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={`${item.label}: ${item.text}`}
+                                        accessibilityHint="Opens the flow editor"
+                                    >
+                                        <View style={[styles.icon, red ? styles.icon_error : styles.icon_starred]}>
+                                            <Text style={[styles.icon_text, red && styles.icon_text_error]}>{red ? "!" : "★"}</Text>
+                                        </View>
+                                        <Text style={styles.item_text}>
+                                            <Text style={styles.item_label}>{item.label}</Text>{"  "}{item.text}
+                                        </Text>
+                                        <Ionicons name="chevron-forward" size={18} color={COLORS.accent_text} />
+                                    </Pressable>
+                                </Animated.View>
                             );
                         })}
                     </View>
-                </>
+                </LayoutAnimationConfig>
             )}
         </>
     );
 }
+
+const SHOW = FadeIn.duration(200);
+const HIDE = FadeOut.duration(150);
+const SLIDE = LinearTransition.duration(220);
 
 const make_styles = ({ COLORS, EYEBROW }) => StyleSheet.create({
     intro: { fontFamily: FONTS.regular, fontSize: 16, lineHeight: 22, color: COLORS.text_secondary, marginBottom: 14, paddingHorizontal: 4 },

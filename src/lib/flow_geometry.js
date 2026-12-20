@@ -351,13 +351,12 @@ function n1(v)
 }
 
 /**
- * What's drawn for a route from box A to box B (see route_curve): { d, arrow, mx, my } - the SVG path of the line,
- * the SVG path of the arrowhead at B, and the middle of the line (where its percentage label goes).
+ * What's drawn for a curve from route_curve (or one part of the way between two, while the map moves; see
+ * flow_motion.js): { d, arrow, mx, my } as for route_shape.
  */
-export function route_shape(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side, bulge)
+export function curve_shape(c)
 {
     "worklet";
-    const c = route_curve(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side, bulge);
     // a number that isn't one would make the SVG path invalid, which crashes the app: draw nothing instead
     if (!Number.isFinite(c.sx + c.sy + c.c1x + c.c1y + c.c2x + c.c2y + c.ex + c.ey))
         return { d: "M0 0", arrow: "M0 0", mx: 0, my: 0 };
@@ -388,6 +387,16 @@ export function route_shape(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side,
         mx: m.x,
         my: m.y,
     };
+}
+
+/**
+ * What's drawn for a route from box A to box B (see route_curve): { d, arrow, mx, my } - the SVG path of the line,
+ * the SVG path of the arrowhead at B, and the middle of the line (where its percentage label goes).
+ */
+export function route_shape(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side, bulge)
+{
+    "worklet";
+    return curve_shape(route_curve(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side, bulge));
 }
 
 // the curve between two boxes in a positions map, following the route's plan if it has one

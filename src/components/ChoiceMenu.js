@@ -7,8 +7,9 @@ import { useTheme, useThemedStyles } from "./ThemeContext.js";
 
 /**
  * A button that opens a list of things to do, like "Add a route to…" in the flow editor's station sheet: choosing
- * one does it straight away. It looks like LevelPicker's dropdown, but nothing stays chosen, and the list scrolls
- * when it's long.
+ * one does it straight away. The button is quiet green text (no box), so it doesn't look like a heading or a field
+ * among the section's own content; the list looks like LevelPicker's, but nothing stays chosen, and it scrolls when
+ * it's long.
  *
  * @param {string} label - The button's text, like "Add a route to…". Also the list's title.
  * @param {string} icon - An Ionicons name before the label (optional).
@@ -37,9 +38,9 @@ export default function ChoiceMenu({ label, icon, options, on_choose, hint })
                 accessibilityLabel={label}
                 accessibilityHint={hint ?? "Opens a list to choose from"}
             >
-                {icon ? <Ionicons name={icon} size={20} color={COLORS.accent_text} /> : null}
+                {icon ? <Ionicons name={icon} size={18} color={COLORS.accent_deep} /> : null}
                 <Text style={styles.box_text}>{label}</Text>
-                <Ionicons name="chevron-down" size={18} color={COLORS.text_muted} />
+                <Ionicons name="chevron-down" size={14} color={COLORS.accent_deep} />
             </Pressable>
 
             <Modal visible={open} transparent animationType="fade" onRequestClose={() => set_open(false)}>
@@ -73,12 +74,10 @@ export default function ChoiceMenu({ label, icon, options, on_choose, hint })
 }
 
 const make_styles = ({ COLORS, EYEBROW, PANEL_SHADOW }) => StyleSheet.create({
-    box: {
-        minHeight: 50, paddingHorizontal: 14, gap: 10, flexDirection: "row", alignItems: "center",
-        borderWidth: 1.5, borderColor: COLORS.border, borderRadius: RADIUS.input, backgroundColor: COLORS.surface,
-    },
-    pressed: { opacity: 0.7 },
-    box_text: { flex: 1, fontFamily: FONTS.medium, fontSize: 16, color: COLORS.text },
+    // only as wide as its words, but still tall enough to tap easily
+    box: { alignSelf: "flex-start", minHeight: 44, paddingRight: 8, gap: 6, flexDirection: "row", alignItems: "center" },
+    pressed: { opacity: 0.6 },
+    box_text: { flexShrink: 1, fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.accent_deep },
     backdrop: { flex: 1, backgroundColor: COLORS.backdrop, justifyContent: "center", padding: 24 },
     sheet: { maxHeight: "75%", backgroundColor: COLORS.surface_solid, borderRadius: RADIUS.panel, padding: 10, ...PANEL_SHADOW },
     title_row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8 },
