@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import Animated, { FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import GlowBackground from "../components/GlowBackground.js";
@@ -17,7 +18,8 @@ import { useThemedStyles } from "../components/ThemeContext.js";
 /**
  * A saved run's flow on the map, only for looking: from the saved run screen (its stations as they were set up), or
  * from a results page (?scenario=mean_wait and so on: that setup's workers on each station, the ones that changed in
- * lime). The map scrolls and zooms; tapping a station shows where people go next from it.
+ * lime). The map scrolls and zooms; tapping a station shows where people go next from it. A hint at the top says so,
+ * fading away as soon as the map is scrolled or zoomed or a station is tapped (or after HINT_MS), so it doesn't stay over the map.
  */
 export default function RunMapScreen()
 {
@@ -27,6 +29,7 @@ export default function RunMapScreen()
     const setup = SCENARIOS.includes(scenario) ? scenario : null;
     // null while loading, then { input, output }, or { missing: true }
     const [run, set_run] = useState(null);
+    const [hint, set_hint] = useState(true);
 
     useEffect(() =>
     {
@@ -34,6 +37,16 @@ export default function RunMapScreen()
             .then(([input, output]) => set_run(input && (setup === null || output) ? { input, output } : { missing: true }))
             .catch(() => set_run({ missing: true }));
     }, [name, setup]);
+
+    // the hint goes by itself a while after the map shows
+    const shown = run !== null && !run.missing;
+    useEffect(() =>
+    {
+        if (!shown)
+            return undefined;
+        const timer = setTimeout(() => set_hint(false), HINT_MS);
+        return () => clearTimeout(timer);
+    }, [shown]);
 
     const form = useMemo(() => run?.input ? schema_to_form(run.input).form : null, [run]);
     const notes = useMemo(() =>
@@ -53,14 +66,23 @@ export default function RunMapScreen()
                 </View>
             ) : (
                 <View style={styles.main}>
-                    <FlowMap form={form} read_only notes={notes} top_room={CAPTION_ROOM} bottom_room={Math.max(insets.bottom, 12)} />
-                    <View style={styles.caption_row} pointerEvents="none">
-                        <Text style={styles.caption}>
-                            {setup !== null && Object.values(notes).some((n) => n.changed)
-                                ? "Stations in lime have a different number of workers than now. Tap one to see where people go next."
-                                : "Tap a station to see where people go next."}
-                        </Text>
-                    </View>
+                    <FlowMap
+                        form={form}
+                        read_only
+                        notes={notes}
+                        top_room={CAPTION_ROOM}
+                        bottom_room={Math.max(insets.bottom, 12)}
+                        on_explore={() => set_hint(false)}
+                    />
+                    {hint ? (
+                        <Animated.View style={styles.caption_row} pointerEvents="none" exiting={FadeOut.duration(HINT_FADE_MS)}>
+                            <Text style={styles.caption}>
+                                {setup !== null && Object.values(notes).some((n) => n.changed)
+                                    ? "Stations in lime have a different number of workers than now. Tap one to see where people go next."
+                                    : "Tap a station to see where people go next."}
+                            </Text>
+                        </Animated.View>
+                    ) : null}
                 </View>
             )}
         </View>
@@ -69,6 +91,9 @@ export default function RunMapScreen()
 
 // room at the top of the map for the caption
 const CAPTION_ROOM = 64;
+// how long the hint stays if no station is tapped, and how long it takes to fade
+const HINT_MS = 10000;
+const HINT_FADE_MS = 400;
 
 const make_styles = ({ COLORS, CARD_SHADOW }) => StyleSheet.create({
     screen: { flex: 1, backgroundColor: COLORS.background },

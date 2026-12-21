@@ -3,7 +3,7 @@ import { AccessibilityInfo, PixelRatio, Pressable, StyleSheet, Text, View } from
 import { GestureDetector, useCompetingGestures, usePanGesture, usePinchGesture, useTapGesture } from "react-native-gesture-handler";
 import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Canvas, Circle, DashPathEffect, FontWeight, Group, Line, Paragraph, Path, Points, RoundedRect, Skia, vec } from "@shopify/react-native-skia";
+import { Canvas, Circle, DashPathEffect, Fill, FontWeight, Group, Line, Paragraph, Path, RoundedRect, Shader, Skia, vec } from "@shopify/react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
@@ -60,8 +60,10 @@ import { MAP_FONT, useMapFonts } from "./map_fonts.js";
  * @param {object} notes - By station id, { text, changed }: shown under the station's name instead of its minutes
  *                         and workers (a results setup's workers), and a changed one stands out in lime (optional).
  * @param {number} top_room - How much of the top is covered (the editor's Map / List switch).
+ * @param {Function} on_explore - Called when the map is scrolled or zoomed by hand, or (read_only) a station is
+ *                                 tapped; not on taps on empty space (optional).
  */
-export default function FlowMap({ form, errors = {}, starred = {}, on_open, bottom_room = 0, on_dragging, ref, read_only = false, notes = null, top_room = TOP_ROOM })
+export default function FlowMap({ form, errors = {}, starred = {}, on_open, bottom_room = 0, on_dragging, ref, read_only = false, notes = null, top_room = TOP_ROOM, on_explore })
 {
     const { COLORS, CARD_SHADOW } = useTheme();
     const styles = useThemedStyles(make_styles);
@@ -225,6 +227,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
     // the zoom buttons: zoom by factor round the middle of what's showing, smoothly
     function zoom_by(factor)
     {
+        on_explore?.();
         const z0 = zoom.get();
         const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z0 * factor));
         if (size === null || Math.abs(z - z0) < 0.001)
@@ -310,6 +313,8 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                 {
                     const hit = box_at(boxes, wx, wy, 4 / z);
                     set_selected(hit === sel ? null : hit);
+                    if (hit !== null)
+                        on_explore?.();
                     return;
                 }
                 if (handle !== null && near_handle(positions[handle], handle, wx, wy, tx.get(), z, size?.w ?? 0))
@@ -423,6 +428,10 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             {
                 set_zoom_level(z);
             },
+            moved()
+            {
+                on_explore?.();
+            },
             link_cancel()
             {
                 live.current.link = null;
@@ -502,6 +511,8 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                 link_from.set(cand.get());
                 scheduleOnRN(on_js, "link_move", cand.get(), link_x.get(), link_y.get());
             }
+            else
+                scheduleOnRN(on_js, "moved");
         },
         onUpdate: (e) =>
         {
@@ -591,6 +602,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             pinch_x.set((e.focalX - tx.get()) / zoom.get());
             pinch_y.set((e.focalY - ty.get()) / zoom.get());
             pinch_n.set(e.numberOfPointers);
+            scheduleOnRN(on_js, "moved");
         },
         onUpdate: (e) =>
         {
@@ -743,7 +755,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                         frame and stays sharp at any zoom. The map's parts are in map points, moved and zoomed together */}
                     {size !== null ? (
                         <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-                            <Dots width={size.w} height={size.h} tx={tx} ty={ty} color={COLORS.text} />
+                            <Dots tx={tx} ty={ty} zoom={zoom} color={COLORS.text} />
                             <Group transform={map_transform}>
                                 {ghosts?.lines.map((r) => (
                                     <GhostLine key={`${ghosts.n}:${r.key}`} from={r.from} to={r.to} a={r.a} b={r.b} plan={r.plan} color={r.color} width={r.width} faded={r.faded} />
@@ -907,36 +919,69 @@ function no_route_text(to)
     return to === ENTRANCE ? "Nobody goes back to the Entrance" : "That would make a loop";
 }
 
-// the dots' spacing and size (as in the mockup)
+// the dots' spacing (in map points, so at zoom 1 as in the mockup) and size (on screen, whatever the zoom)
 const DOT_GAP = 16;
 const DOT_R = 1;
+// zoomed out, every other dot fades away between these on-screen gaps, so the grid doesn't get crowded
+const DOT_FADE_FROM = 8;
+const DOT_FADE_TO = 12;
+
+// the dots as a tiny program run on the graphics chip for every pixel: it finds the nearest grid point and draws a
+// soft-edged dot there. One draw whatever the number of dots (thousands of separate points stuttered while zooming)
+const DOTS_SHADER = Skia.RuntimeEffect.Make(`
+uniform float2 offset;
+uniform float gap;
+uniform float between;
+uniform float alpha;
+uniform float3 ink;
+uniform float radius;
+uniform float px;
+
+half4 main(float2 p)
+{
+    float2 q = (p - offset) / gap;
+    float2 cell = floor(q + 0.5);
+    float dist = length(q - cell) * gap;
+    float a = clamp((radius - dist) / px + 0.5, 0.0, 1.0);
+    float shown = (mod(cell.x, 2.0) < 0.5 && mod(cell.y, 2.0) < 0.5) ? 1.0 : between;
+    float k = a * shown * alpha;
+    return half4(half3(ink * k), half(k));
+}
+`);
 
 /**
- * The dots behind the map (inside the Skia canvas): a fixed grid a little bigger than the view, only slid by less than
- * one gap as the map scrolls (dots repeat, so that looks the same as moving them all). They stay the same size
- * whatever the zoom, like the grid on paper.
+ * The dots behind the map (inside the Skia canvas), fixed to the map: they move and spread out or close up with it as
+ * it scrolls and zooms, but stay the same small size. Zoomed far out every other one fades away (the ones left are
+ * twice as far apart), so the grid doesn't get crowded.
  */
-function Dots({ width, height, tx, ty, color })
+function Dots({ tx, ty, zoom, color })
 {
-    const points = useMemo(() =>
+    // the ink as plain numbers, and how big one of the screen's pixels is, for a crisp edge
+    const ink = useMemo(() =>
     {
-        const list = [];
-        for (let x = DOT_GAP / 2; x < width + DOT_GAP * 2; x += DOT_GAP)
-        {
-            for (let y = DOT_GAP / 2; y < height + DOT_GAP * 2; y += DOT_GAP)
-                list.push(vec(x, y));
-        }
-        return list;
-    }, [width, height]);
-    const transform = useDerivedValue(() =>
+        const c = Skia.Color(color);
+        return [c[0], c[1], c[2]];
+    }, [color]);
+    const px = 1 / PixelRatio.get();
+    const uniforms = useDerivedValue(() =>
     {
-        const wrap = (v) => ((v % DOT_GAP) + DOT_GAP) % DOT_GAP - DOT_GAP;
-        return [{ translateX: wrap(tx.get()) }, { translateY: wrap(ty.get()) }];
+        const g = DOT_GAP * zoom.get();
+        return {
+            offset: [tx.get(), ty.get()],
+            gap: g,
+            between: Math.min(1, Math.max(0, (g - DOT_FADE_FROM) / (DOT_FADE_TO - DOT_FADE_FROM))),
+            alpha: 0.12,
+            ink: ink,
+            radius: DOT_R,
+            px: px,
+        };
     });
+    if (DOTS_SHADER === null)
+        return null;
     return (
-        <Group transform={transform}>
-            <Points points={points} mode="points" color={color} opacity={0.12} strokeWidth={DOT_R * 2} strokeCap="round" />
-        </Group>
+        <Fill>
+            <Shader source={DOTS_SHADER} uniforms={uniforms} />
+        </Fill>
     );
 }
 
@@ -1022,7 +1067,7 @@ function RouteLine({ from, to, id, plan, color, width, faded, fresh = false, m }
     const opacity = useDerivedValue(() => shown.get() * fade.get());
     return (
         <>
-            <Path path={line} style="stroke" strokeWidth={width} strokeCap="round" color={color} opacity={opacity} />
+            <Path path={line} style="stroke" strokeWidth={width} strokeCap="butt" color={color} opacity={opacity} />
             <Path path={arrow} color={color} opacity={opacity} />
         </>
     );
@@ -1041,7 +1086,7 @@ function GhostLine({ from, to, a, b, plan, color, width, faded })
     const opacity = useDerivedValue(() => (1 - going.get()) * (faded ? FADED : 1));
     return (
         <>
-            <Path path={line} style="stroke" strokeWidth={width} strokeCap="round" color={color} opacity={opacity} />
+            <Path path={line} style="stroke" strokeWidth={width} strokeCap="butt" color={color} opacity={opacity} />
             <Path path={arrow} color={color} opacity={opacity} />
         </>
     );
@@ -1064,7 +1109,7 @@ function GapLine({ from, to, color, m })
     const opacity = useAppear(true, SHOW_MS);
     return (
         <>
-            <Path path={line} style="stroke" strokeWidth={3} strokeCap="round" color={color} opacity={opacity} />
+            <Path path={line} style="stroke" strokeWidth={3} strokeCap="butt" color={color} opacity={opacity} />
             <Path path={arrow} color={color} opacity={opacity} />
         </>
     );

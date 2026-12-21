@@ -170,3 +170,18 @@ test("past 100% the segments shrink to fit and the bar says it's over", () =>
     const end = r.segments.at(-1);
     assert.ok(Math.abs(end.start + end.size - 1) < 1e-12);
 });
+
+test("a slanted line stops at its arrowhead's base and still arrives heading the way the arrow points", () =>
+{
+    // ends going down and to the right, so moving the last handle wrongly would bend the end
+    const c = { sx: 0, sy: 0, c1x: 0, c1y: 80, c2x: 100, c2y: 100, ex: 160, ey: 180 };
+    const shape = curve_shape(c);
+    assert.match(shape.arrow, /^M160 180L/, "the arrow's tip is at the box");
+    const [, , c2x, c2y, ex, ey] = shape.d.slice(shape.d.indexOf("C") + 1).split(" ").map(Number);
+    assert.ok(Math.abs(Math.hypot(ex - c.ex, ey - c.ey) - 8.5) < 0.15, `ends 8.5 short of the tip, not at (${ex}, ${ey})`);
+    const was = [c.ex - c.c2x, c.ey - c.c2y];
+    const now = [ex - c2x, ey - c2y];
+    const cos = (was[0] * now[0] + was[1] * now[1]) / (Math.hypot(...was) * Math.hypot(...now));
+    assert.ok(cos > 0.9999, "the end of the line points the same way");
+    assert.ok(Math.abs(Math.hypot(...now) - Math.hypot(...was)) < 0.15, "and its last handle keeps its length");
+});

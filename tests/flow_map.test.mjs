@@ -277,6 +277,13 @@ test("a line downwards leaves the bottom of one box and arrives at the top of th
     const shape = route_shape(0, 0, 100, 50, 40, 200, 100, 50);
     assert.match(shape.d, /^M0 25C/);
     assert.match(shape.arrow, /^M40 175L/, "the arrow's tip is where the line arrives");
+    // the line itself stops at the arrowhead's base (9 back from the tip, less a hair of overlap), still heading the
+    // same way, so it doesn't show through the arrowhead or poke out past its tip
+    const nums = shape.d.slice(shape.d.indexOf("C") + 1).split(/[ ]/).map(Number);
+    const [c2x, c2y, ex, ey] = nums.slice(2);
+    assert.ok(Math.abs(Math.hypot(ex - c.ex, ey - c.ey) - 8.5) < 0.15, `the line ends 8.5 short of the tip, not at (${ex}, ${ey})`);
+    const along = ((c.ex - c.c2x) * (ex - c2x) + (c.ey - c.c2y) * (ey - c2y)) / (Math.hypot(c.ex - c.c2x, c.ey - c.c2y) * Math.hypot(ex - c2x, ey - c2y));
+    assert.ok(along > 0.9999, "the line still arrives heading the way the arrow points");
     assert.ok(shape.my > 25 && shape.my < 175, "the middle is between the boxes");
 });
 
