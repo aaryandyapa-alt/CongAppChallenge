@@ -1,13 +1,14 @@
 "use strict";
 
-import { blank_station } from "./form_to_schema.js";
+import { station_list, visit_shares } from "./flow.js";
+import { check_flow, MAX_STATIONS } from "./flow_checks.js";
 
 /**
  * Checks run while the user types, with messages for the review screens.
  * convert_check_schema still checks the final schema before simulating; these are the friendly versions.
  */
 
-export const MAX_STATIONS = 15;
+export { MAX_STATIONS };
 
 const is_blank = (v) => v === null || v === undefined || Number.isNaN(v);
 const is_whole = (v) => Number.isInteger(v);
@@ -25,7 +26,8 @@ function time_error(v, blank_message)
 /**
  * @param {object} form - The form, in the shape described in form_to_schema.js.
  * @param {string} mode - "simple" or "pro".
- * @returns {object} Problems found, mapping form paths like "stations.1.minutes" to a message. Empty if there are none.
+ * @returns {object} Problems found, mapping form paths like "stations.s2.minutes" to a message (and flow problems,
+ *     see check_flow in flow_checks.js). Empty if there are none.
  */
 export function check_form(form, mode)
 {
@@ -44,13 +46,6 @@ export function check_form(form, mode)
     const hours_ok = !open_error && !close_error && b.close_time > b.open_time;
     if (!open_error && !close_error && !hours_ok)
         errors["basics.close_time"] = "Closing time must be after opening time.";
-
-    if (is_blank(b.station_count))
-        errors["basics.station_count"] = "Enter the number of stations.";
-    else if (!is_whole(b.station_count) || b.station_count < 1)
-        errors["basics.station_count"] = "There must be at least 1 station.";
-    else if (b.station_count > MAX_STATIONS)
-        errors["basics.station_count"] = `There can be at most ${MAX_STATIONS} stations.`;
 
     // arrivals
     if (is_blank(a.type))
@@ -80,12 +75,10 @@ export function check_form(form, mode)
         }
     }
 
-    // stations; ones past station_count were removed and aren't checked
-    const count = errors["basics.station_count"] ? 0 : b.station_count;
-    for (let i=0; i<count; i++)
+    // each station's own boxes
+    for (const s of station_list(form))
     {
-        const s = form.stations[i] ?? blank_station();
-        const p = `stations.${i}.`;
+        const p = `stations.${s.id}.`;
 
         if (!s.name || s.name.trim() === "")
             errors[p + "name"] = "Enter a name for this station.";
@@ -129,6 +122,9 @@ export function check_form(form, mode)
             errors["sim.seed"] = "Random seed must be a whole number.";
     }
 
+    // the stations and routes between them
+    Object.assign(errors, check_flow(form));
+
     return errors;
 }
 
@@ -136,30 +132,35 @@ export function check_form(form, mode)
  * Whether the stations can keep up with the arrivals, even with the workers split as well as possible.
  * Not a problem that blocks simulating, just a warning: waits will grow all day and the simulation takes longer.
  *
- * With the workers split ideally, the site can serve at most 60 * workers / (sum of each staffed station's minutes)
- * people per hour (each person needs that many worker-minutes in total). Customer-led stations have no worker limit,
- * so they don't count. Only the average rate is used: queues building during a rush hour are normal.
+ * Each person needs, on average, the sum of (share of people who visit a station * its minutes) worker-minutes, over
+ * the staffed stations (with a straight line every share is 1, so it's just the sum of their minutes). With the
+ * workers split ideally, the site can serve at most 60 * workers / that many people per hour. Customer-led stations
+ * have no worker limit, so they don't count. Only the average rate is used: queues building during a rush hour are normal.
  *
  * @returns {{arrivals: number, capacity: number}|null} The two rates if the stations can't keep up; null if they can,
- *     or if the numbers needed aren't filled in yet.
+ *     or if the numbers or routes needed aren't filled in correctly yet.
  */
 export function check_overload(form)
 {
     const per_hour = form.arrivals.per_hour;
-    const count = form.basics.station_count;
-    if (is_blank(per_hour) || per_hour <= 0 || !is_whole(count) || count < 1)
+    const stations = station_list(form);
+    if (is_blank(per_hour) || per_hour <= 0 || stations.length === 0)
         return null;
+    // the shares need finished routes
+    if (Object.keys(check_flow(form)).length !== 0)
+        return null;
+    const share = visit_shares(form);
 
     let workers = 0;
     let minutes = 0;
-    for (const s of form.stations.slice(0, count))
+    for (const s of stations)
     {
         if (s.customer_led)
             continue;
         if (!is_whole(s.workers) || s.workers < 1 || is_blank(s.minutes) || s.minutes <= 0)
             return null;
         workers += s.workers;
-        minutes += s.minutes;
+        minutes += share[s.id] * s.minutes;
     }
     // no staffed stations: nothing that can fall behind
     if (workers === 0)
@@ -170,7 +171,7 @@ export function check_overload(form)
 }
 
 /**
- * True if any problem is on the page whose fields start with prefix, like "basics." or "stations.2.".
+ * True if any problem is on the page whose fields start with prefix, like "basics." or "stations.s2.".
  */
 export function has_errors(errors, prefix)
 {

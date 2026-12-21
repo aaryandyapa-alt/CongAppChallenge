@@ -14,6 +14,8 @@ export const DEFAULT_SETTINGS = {
     "results_arrows": true,
     // keep the Next / Submit bar above the keyboard; off leaves it behind the keyboard so the page has more room
     "bar_above_keyboard": true,
+    // flow editor map: dropping a station on a line puts it in between that line's two ends
+    "drop_on_line": true,
     // Developer: show how long each simulation took, at the bottom of its results
     "show_timings": false,
     // the welcome tutorial has been finished or skipped, so it isn't shown on launch again (Settings can replay it)

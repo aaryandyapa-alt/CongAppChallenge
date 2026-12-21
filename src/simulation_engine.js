@@ -7,11 +7,13 @@ import MinHeap from "./min_heap.js";
 let rng_arrivals;
 let rng_service;
 let rng_ties;
+let rng_routes;
 let state;
 let event_list;
 let event_counter;   // numbers events in the order they're made, to break ties between events at the same time
 let input;
 let customer_counter;
+let fixed_route;   // when there's only one possible route (like every linear run): { first, next }, shared by every customer
 
 class Event
 {
@@ -32,12 +34,16 @@ function earlier(a, b)
 
 class Customer
 {
-    constructor(id, arrival_time, service_times, departure_time)
+    // first: the position of the first station the customer visits (or of the departure station, for nobody);
+    // next: for each station position the customer visits, the position they go to after it (-1 where they don't go)
+    constructor(id, arrival_time, service_times, departure_time, first, next)
     {
         this.id = id;
         this.arrival_time = arrival_time;
         this.service_times = service_times;
         this.departure_time = departure_time;
+        this.first = first;
+        this.next = next;
     }
 
     setArrivalTime(t)
@@ -123,7 +129,7 @@ class Station
         // also only moves forward, so the last departure is the latest
         this.latest = state["time"];
         this.pull_queue();
-        const next_station = state[this.pos+1];
+        const next_station = state[customer.next[this.pos]];
         next_station.arrival(customer);
     }
 }
@@ -144,7 +150,7 @@ class CustomerLedStation extends Station
     {
         this.in_service--;
         customer.setServiceEnd(this.pos, state["time"])
-        const next_station = state[this.pos+1];
+        const next_station = state[customer.next[this.pos]];
         next_station.arrival(customer);
     }
 }
@@ -166,7 +172,7 @@ class DepartureStation extends Station
 function store_arrival(customer)
 {
     generate_next_customer();
-    state[0].arrival(customer)
+    state[customer.first].arrival(customer)
 }
 
 function sample_service_time(timings)
@@ -207,9 +213,49 @@ function generate_next_customer()
         let service_times = {};
         for (const station of input["stations"])
             service_times[station["id"]] = {"service_length":sample_service_time(station["service_time"]), "queue":null, "start":null, "end":null};
-        state["customers"][next_val] = new Customer(next_val, arr_time, service_times, null);
+        // the whole route is chosen now too, from its own stream, so it's the same whatever the staffing.
+        // Stations the customer skips keep their (unused) service length, so later customers' draws don't shift
+        const { first, next } = fixed_route ?? choose_route();
+        state["customers"][next_val] = new Customer(next_val, arr_time, service_times, null, first, next);
         event_list.push(new Event(store_arrival, arr_time, state["customers"][next_val]));
     }
+}
+
+// one customer's whole route: the first station's position, and for each station on the route the position after it
+// (-1 for stations not on it); the Exit is position n
+function choose_route()
+{
+    const n = input["stations"].length;
+    const next = new Array(n).fill(-1);
+    const first = pick_next(rng_routes, input["entrance_next"]);
+    let pos = first;
+    while (pos !== n)
+    {
+        const after = pick_next(rng_routes, input["next"][pos]);
+        next[pos] = after;
+        pos = after;
+    }
+    return { first, next };
+}
+
+/**
+ * Chooses where a customer goes next from a list of { to, prob } (the probs add up to 1).
+ * With one option, nothing is drawn, so straight-line runs use no random numbers for routes at all.
+ * The last option also catches the tiny gap left when the probs add up to slightly less than 1 in floating point.
+ */
+function pick_next(rand, options)
+{
+    if (options.length === 1)
+        return options[0]["to"];
+    const u = rand();
+    let total = 0;
+    for (let i=0; i<options.length - 1; i++)
+    {
+        total += options[i]["prob"];
+        if (u < total)
+            return options[i]["to"];
+    }
+    return options[options.length - 1]["to"];
 }
 
 function find_all_lowest_time()
@@ -225,8 +271,10 @@ function find_all_lowest_time()
 
 /**
  * Simulates one day.
- * @param {object} inp - The converted schema (see convert_check_schema.js).
- * @returns {{customers: object, stations: object[]}} customers by id, with every station's queue, start and end times;
+ * @param {object} inp - The converted schema (see convert_check_schema.js), including its routes (entrance_next, next).
+ *     Each customer's route through the stations is chosen when they arrive.
+ * @returns {{customers: object, stations: object[]}} customers by id, with every station's queue, start and end times
+ *     (all null for stations the customer didn't visit), and their route (first, next);
  *     and per station (in id order) { workers, busy, earliest, latest }: minutes spent serving, and the first service
  *     start and last service end (earliest is Infinity if nobody reached the station).
  */
@@ -237,6 +285,10 @@ export default function run_simulation(inp)
     rng_arrivals = mulberry32(seed);
     rng_service = mulberry32(seed ^ 0x9E3779B9);
     rng_ties = mulberry32(seed ^ 0x85EBCA6B);
+    rng_routes = mulberry32(seed ^ 0xC2B2AE35);
+    // with no choices anywhere, every customer takes the same route, and choosing it draws no random numbers
+    const no_choices = input["entrance_next"].length === 1 && input["next"].every((options) => options.length === 1);
+    fixed_route = no_choices ? choose_route() : null;
     customer_counter = createCounter(0, 1);
     event_counter = 0;
     event_list = new MinHeap(earlier);

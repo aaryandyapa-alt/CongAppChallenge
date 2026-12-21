@@ -1,14 +1,16 @@
 "use strict";
 
 import fake_response from "./fake_ai_response.json";
+import { AI_VERSION } from "./questions.js";
 
 /**
  * Sends the five Simple-mode answers to the AI extraction proxy in one call.
  * The proxy is the server route src/app/api/extract+api.js, which holds the Claude API key, so it never ships inside the app.
  *
- * Request:  POST { answers: { steps, workers, times, arrivals, hours } }
+ * Request:  POST { answers: { steps, workers, times, arrivals, hours }, version: AI_VERSION }
  * Response: { schema, missing_fields }, where schema is in the input-schema format (runs/test-1/input_schema.json)
- *           with null for anything the AI couldn't tell. The app stars null fields (see schema_to_form);
+ *           with null for anything the AI couldn't tell. It's a straight line ("linear") unless the answers
+ *           described people splitting up, then "graph" with routes (a route's percent is null if it was a guess). The app stars null fields (see schema_to_form);
  *           missing_fields lists the same fields and is kept for reference.
  */
 
@@ -50,7 +52,7 @@ export async function extract(answers)
             method: "POST",
             // the shared app token, if one is set (see the proxy's setup notes); empty is fine while it isn't
             headers: { "Content-Type": "application/json", "x-app-token": APP_TOKEN },
-            body: JSON.stringify({ "answers": answers }),
+            body: JSON.stringify({ "answers": answers, "version": AI_VERSION }),
             signal: controller.signal,
         });
         if (response.status === 429)

@@ -1,7 +1,7 @@
-import * as Haptics from "expo-haptics";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { PanResponder, Platform, StyleSheet, View } from "react-native";
+import { PanResponder, StyleSheet, View } from "react-native";
 
+import { buzz } from "./haptics.js";
 import { RADIUS } from "./theme.js";
 import { useThemedStyles } from "./ThemeContext.js";
 
@@ -11,13 +11,7 @@ const STEP = 36;
 const START = 12;
 
 // a light tick each time the page changes, like scrolling the iPhone home screen's dots
-function tick()
-{
-    const done = Platform.OS === "android"
-        ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Segment_Tick)
-        : Haptics.selectionAsync();
-    done.catch(() => {});
-}
+const tick = () => buzz("tick");
 
 /**
  * A row of page dots (the current one long and lime) above its children, like the iPhone home screen's dots:

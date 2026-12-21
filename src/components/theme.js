@@ -20,7 +20,7 @@ const LIGHT_COLORS = {
     accent: "#7FD46A",
     accent_text: "#4C7F40",        // green icons, outlines and larger green text (user's chosen green)
     accent_deep: "#3F6F34",        // small green text, like the uppercase labels (5:1 even on a glow)
-    accent_light: "#EAF7E5",       // selected list rows, changed stations in the path diagram
+    accent_light: "#EAF7E5",       // selected list rows, changed stations in the results list and on the map
     accent_tint: "rgba(127, 212, 106, 0.18)",  // soft lime washes: tinted chips, icon circles
     accent_tint_strong: "rgba(127, 212, 106, 0.28)",  // the active tab's pill
     accent_disabled: "#C9EBBF",    // a disabled lime button
@@ -50,12 +50,17 @@ const LIGHT_COLORS = {
     // problems
     error: "#B3261E",
     error_light: "#FBE4E2",
+    error_rgb: "179, 38, 30",      // error as numbers, for the glow under the map's bin
 
     // AI stars and warnings
     starred: "#C77700",
     starred_light: "#FCE9C8",
     warning_text: "#7A4A00",
     warning_divider: "#E8C98F",
+
+    // one colour per route out of a station (the split bar and the name pills on its rows), told apart without names;
+    // no red or amber, which mean problems and AI guesses
+    route_series: ["#3F9A2E", "#2F7FD6", "#8A56CC", "#14968F", "#D04E92", "#6E7F94"],
 
     // effects
     shadow: "#000",
@@ -94,11 +99,14 @@ const DARK_COLORS = {
 
     error: "#FF8A80",
     error_light: "#3B1F1C",
+    error_rgb: "255, 138, 128",
 
     starred: "#F0A030",
     starred_light: "#3A2C12",
     warning_text: "#F5C46B",
     warning_divider: "#6B5326",
+
+    route_series: ["#7FD46A", "#69A7F2", "#B08CEC", "#45C6BE", "#EE84BC", "#9FB0C4"],
 
     shadow: "#000",
     backdrop: "rgba(0, 0, 0, 0.6)",

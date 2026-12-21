@@ -111,7 +111,13 @@ export default function ResultsScreen()
                     // the Summary jumps by scenario (0 to 3); How it works comes first, so each scenario is one page later
                     <ResultsSummaryPage output={run.output} on_jump={(i) => go_to(PAGES.indexOf(SCENARIOS[i]))} on_home={() => router.dismissTo("/")} />
                 ) : (
-                    <ScenarioPage scenario_key={item} output={run.output} form={form} pro={pro} />
+                    <ScenarioPage
+                        scenario_key={item}
+                        output={run.output}
+                        form={form}
+                        pro={pro}
+                        on_map={() => router.push({ pathname: "/run-map", params: { name: name, scenario: item } })}
+                    />
                 )}
             </ScrollView>
         );
