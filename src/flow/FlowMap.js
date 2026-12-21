@@ -1,18 +1,19 @@
-import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, PixelRatio, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, PixelRatio, Pressable, StyleSheet, Text, View } from "react-native";
 import { GestureDetector, useCompetingGestures, usePanGesture, usePinchGesture, useTapGesture } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Canvas, Circle, DashPathEffect, FontWeight, Group, Line, Paragraph, Path, Points, RoundedRect, Skia, vec } from "@shopify/react-native-skia";
+import { Canvas, Circle, DashPathEffect, Fill, FontWeight, Group, Line, Paragraph, Path, RoundedRect, Shader, Skia, vec } from "@shopify/react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import { ENTRANCE, EXIT, route_targets, routes_out, station_ids, visit_shares } from "../lib/flow.js";
 import { station_label } from "../lib/flow_checks.js";
-import { box_at, box_list, box_name_room, box_size, box_text_place, BOX_PAD, clamp_offset, END_W, line_under, map_bounds, NO_PLAN, node_positions, route_plans, route_shape, STATION_W } from "../lib/flow_geometry.js";
+import { box_at, box_list, box_name_room, box_size, box_text_place, BOX_PAD, clamp_offset, curve_shape, END_W, line_under, map_bounds, NO_PLAN, node_positions, route_curve, route_plans, route_shape, STATION_W } from "../lib/flow_geometry.js";
+import { blend, blend_curve, drawn_positions, edge_speed, gone, MOVE_MS, moving_point, same_plans, same_positions } from "../lib/flow_motion.js";
 import { useDraftRun } from "../state/DraftRunContext.js";
 import { useSettings } from "../state/SettingsContext.js";
+import { buzz } from "../components/haptics.js";
 import RoundButton from "../components/RoundButton.js";
 import { FONTS, RADIUS } from "../components/theme.js";
 import { useTheme, useThemedStyles } from "../components/ThemeContext.js";
@@ -39,6 +40,12 @@ import { MAP_FONT, useMapFonts } from "./map_fonts.js";
  * only changes when it's dropped, so a drag is one Undo step. One pan and one tap gesture cover the whole map and
  * work out for themselves what's under the finger, so nested gestures never fight over a touch.
  *
+ * Movement: changes glide rather than jump (see lib/flow_motion.js). Moved boxes slide to their new places with their
+ * lines bending along, new boxes, lines and percentages fade in, removed ones fade out (a station dropped on the bin
+ * shrinks into it), a picked-up box eases up, and a dragged box resting on a line shows the two lines it would make.
+ * Dragging a box near an edge scrolls the map. All of it follows the phone's Reduce Motion setting (Reanimated's
+ * default), which puts things straight in place.
+ *
  * Screen readers: while one is on, each box also gets an invisible button over it that opens its sheet; the List
  * view and the sheet's dropdowns do everything else.
  *
@@ -53,8 +60,10 @@ import { MAP_FONT, useMapFonts } from "./map_fonts.js";
  * @param {object} notes - By station id, { text, changed }: shown under the station's name instead of its minutes
  *                         and workers (a results setup's workers), and a changed one stands out in lime (optional).
  * @param {number} top_room - How much of the top is covered (the editor's Map / List switch).
+ * @param {Function} on_explore - Called when the map is scrolled or zoomed by hand, or (read_only) a station is
+ *                                 tapped; not on taps on empty space (optional).
  */
-export default function FlowMap({ form, errors = {}, starred = {}, on_open, bottom_room = 0, on_dragging, ref, read_only = false, notes = null, top_room = TOP_ROOM })
+export default function FlowMap({ form, errors = {}, starred = {}, on_open, bottom_room = 0, on_dragging, ref, read_only = false, notes = null, top_room = TOP_ROOM, on_explore })
 {
     const { COLORS, CARD_SHADOW } = useTheme();
     const styles = useThemedStyles(make_styles);
@@ -102,7 +111,12 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
     const handle = !read_only && sel !== null && sel !== EXIT && dragging === null && connect_from === null ? sel : null;
 
     // --- shared with the UI thread ---
+    // where the boxes belong (pos), where they were when the last change started (from), and how far along the
+    // movement between them is (t, 0 to 1); plan_from is the lines' plans before it. See lib/flow_motion.js
     const pos = useSharedValue(positions);
+    const pos_from = useSharedValue(positions);
+    const plan_from = useSharedValue(plans);
+    const t = useSharedValue(1);
     const box_sv = useSharedValue(boxes);
     const handle_sv = useSharedValue("");
     // the map's offset on screen and its zoom: a map point (x, y) is drawn at (x * zoom + tx, y * zoom + ty)
@@ -128,12 +142,28 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
     const link_y = useSharedValue(0);
     // read_only, for the gestures: every drag scrolls the map
     const locked = useSharedValue(read_only);
-
-    useLayoutEffect(() =>
+    // the picked-up box (lift_id) eases up by lift (0 to 1) and back down when it's let go
+    const lift = useSharedValue(0);
+    const lift_id = useSharedValue("");
+    // scrolling near the edges while dragging: the finger on screen, the drag's own movement, and how far the map has
+    // scrolled under it (in map points), which the box moves too so it stays under the finger
+    const finger_x = useSharedValue(0);
+    const finger_y = useSharedValue(0);
+    const drag_tx = useSharedValue(0);
+    const drag_ty = useSharedValue(0);
+    const auto_x = useSharedValue(0);
+    const auto_y = useSharedValue(0);
+    const bin_y = useSharedValue(0);
+    // everything that says where a box is drawn right now, for the parts of the map (see now_at)
+    const m = useMemo(() => ({ pos, from: pos_from, t, plan_from, drag_id, dx, dy, lift, lift_id }), [pos, pos_from, t, plan_from, drag_id, dx, dy, lift, lift_id]);
+    // after the first drawing, anything new on the map fades in (the first time, everything is just there)
+    const [ready, set_ready] = useState(false);
+    useEffect(() =>
     {
-        pos.set(positions);
-        box_sv.set(boxes);
-    }, [positions, boxes, pos, box_sv]);
+        const frame = requestAnimationFrame(() => set_ready(true));
+        return () => cancelAnimationFrame(frame);
+    }, []);
+
     useEffect(() => locked.set(read_only), [read_only, locked]);
     useEffect(() => handle_sv.set(handle ?? ""), [handle, handle_sv]);
 
@@ -185,6 +215,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
     function toggle_route(from, to)
     {
         const kind = link_kind(from, to);
+        buzz(kind);
         if (kind === "remove")
             remove_route(from, to);
         else if (kind === "add")
@@ -196,6 +227,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
     // the zoom buttons: zoom by factor round the middle of what's showing, smoothly
     function zoom_by(factor)
     {
+        on_explore?.();
         const z0 = zoom.get();
         const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z0 * factor));
         if (size === null || Math.abs(z - z0) < 0.001)
@@ -222,8 +254,52 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
 
     // where the bin is, in map-view points (it's only shown while dragging)
     const bin_centre = () => ({ x: (size?.w ?? 0) / 2, y: (size?.h ?? 0) - Math.max(insets.bottom, 12) - 16 - BIN / 2 });
+    // for the edge scrolling, which stops near the bin
+    useEffect(() => bin_y.set((size?.h ?? 0) - Math.max(insets.bottom, 12) - 16 - BIN / 2), [size, insets.bottom, bin_y]);
+    // a station dropped on the bin: { id, x, y }, the bin's map point, so its fading copy shrinks into the bin
+    const bin_drop = useRef(null);
 
     const handlers = useRef({});
+    // one function that never changes, so the gesture's worklets can always reach the latest handlers
+    const on_js = useCallback((name, a, b, c, d, e) => handlers.current[name]?.(a, b, c, d, e), []);
+
+    // while a box is dragged near an edge of the view, the map scrolls that way (each frame, faster nearer the edge),
+    // and the box goes with the finger. Not near the bin, so heading for it doesn't move the map. Only runs during a
+    // drag (drag_start turns it on, drag_end off)
+    const edge_scroll = useFrameCallback((frame) =>
+    {
+        "worklet";
+        if (mode.get() !== "node" || drag_id.get() === "")
+            return;
+        const f = fit.get();
+        const fx = finger_x.get();
+        const fy = finger_y.get();
+        if (Math.hypot(fx - f.w / 2, fy - bin_y.get()) < BIN_CLEAR)
+            return;
+        const vx = edge_speed(fx, 0, f.w);
+        const vy = edge_speed(fy, f.top_room, f.h - f.bottom_room);
+        if (vx === 0 && vy === 0)
+            return;
+        const dt = Math.min(frame.timeSincePreviousFrame ?? 16, 34) / 1000;
+        const z = zoom.get();
+        const c = clamp_offset(f, z, tx.get() - vx * dt, ty.get() - vy * dt);
+        const moved_x = c.x - tx.get();
+        const moved_y = c.y - ty.get();
+        // already as far as the map goes
+        if (Math.abs(moved_x) < 0.01 && Math.abs(moved_y) < 0.01)
+            return;
+        tx.set(c.x);
+        ty.set(c.y);
+        auto_x.set(auto_x.get() - moved_x / z);
+        auto_y.set(auto_y.get() - moved_y / z);
+        dx.set(drag_tx.get() / z + auto_x.get());
+        dy.set(drag_ty.get() / z + auto_y.get());
+        const id = drag_id.get();
+        const p = pos.get()[id];
+        if (p !== undefined)
+            scheduleOnRN(on_js, "drag_move", id, p.x + dx.get(), p.y + dy.get(), fx, fy);
+    }, false);
+
     useLayoutEffect(() =>
     {
         handlers.current = {
@@ -237,6 +313,8 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                 {
                     const hit = box_at(boxes, wx, wy, 4 / z);
                     set_selected(hit === sel ? null : hit);
+                    if (hit !== null)
+                        on_explore?.();
                     return;
                 }
                 if (handle !== null && near_handle(positions[handle], handle, wx, wy, tx.get(), z, size?.w ?? 0))
@@ -261,6 +339,8 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             },
             drag_start(id)
             {
+                buzz("lift");
+                edge_scroll.setActive(true);
                 set_dragging(id);
                 set_selected(null);
                 set_connect_from(null);
@@ -279,7 +359,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                     live.current.bin = over;
                     set_over_bin(over);
                     if (over)
-                        tick();
+                        buzz("tick");
                 }
                 const target = over || !settings["drop_on_line"] ? null : line_under(form, positions, id, { x: cx, y: cy }, plans);
                 const key = target ? `${target.from}>${target.to}` : "";
@@ -294,7 +374,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                     {
                         live.current.insert = target;
                         set_insert_target(target);
-                        tick();
+                        buzz("tick");
                     }, DWELL);
                 }
             },
@@ -305,14 +385,27 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                 handlers.current.drag_end();
                 const spot = { x: Math.round(x), y: Math.round(y) };
                 if (over && id !== ENTRANCE && id !== EXIT)
+                {
+                    const b = bin_centre();
+                    const z = zoom.get();
+                    bin_drop.current = { id: id, x: (b.x - tx.get()) / z, y: (b.y - ty.get()) / z };
+                    buzz("remove");
                     remove_station(id);
+                }
                 else if (target !== null)
+                {
+                    buzz("add");
                     insert_station(id, target.from, target.to, spot);
+                }
                 else
+                {
+                    buzz("drop");
                     move_station(id, spot);
+                }
             },
             drag_end()
             {
+                edge_scroll.setActive(false);
                 clear_insert();
                 live.current.bin = false;
                 set_over_bin(false);
@@ -329,11 +422,15 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                 live.current.link = next;
                 set_link(next);
                 if (next.to !== null)
-                    tick();
+                    buzz("tick");
             },
             zoomed(z)
             {
                 set_zoom_level(z);
+            },
+            moved()
+            {
+                on_explore?.();
             },
             link_cancel()
             {
@@ -350,8 +447,6 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             },
         };
     });
-    // one function that never changes, so the gesture's worklets can always reach the latest handlers
-    const on_js = useCallback((name, a, b, c, d, e) => handlers.current[name]?.(a, b, c, d, e), []);
 
     // --- gestures ---
     const pan = usePanGesture({
@@ -398,9 +493,17 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             "worklet";
             if (mode.get() === "node")
             {
+                // a change still settling is finished at once, so the box is picked up from where it belongs
+                t.set(1);
                 dx.set(0);
                 dy.set(0);
+                drag_tx.set(0);
+                drag_ty.set(0);
+                auto_x.set(0);
+                auto_y.set(0);
                 drag_id.set(cand.get());
+                lift_id.set(cand.get());
+                lift.set(withTiming(1, { duration: LIFT_MS, easing: Easing.out(Easing.quad) }));
                 scheduleOnRN(on_js, "drag_start", cand.get());
             }
             else if (mode.get() === "link")
@@ -408,6 +511,8 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                 link_from.set(cand.get());
                 scheduleOnRN(on_js, "link_move", cand.get(), link_x.get(), link_y.get());
             }
+            else
+                scheduleOnRN(on_js, "moved");
         },
         onUpdate: (e) =>
         {
@@ -417,12 +522,17 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             {
                 const id = drag_id.get();
                 const p = pos.get()[id];
-                // the finger moves in screen points; the box moves that far on the map at this zoom
+                // the finger moves in screen points; the box moves that far on the map at this zoom, plus however far
+                // the map has scrolled under it near an edge
                 const z = zoom.get();
-                dx.set(e.translationX / z);
-                dy.set(e.translationY / z);
+                finger_x.set(e.x);
+                finger_y.set(e.y);
+                drag_tx.set(e.translationX);
+                drag_ty.set(e.translationY);
+                dx.set(e.translationX / z + auto_x.get());
+                dy.set(e.translationY / z + auto_y.get());
                 if (p !== undefined)
-                    scheduleOnRN(on_js, "drag_move", id, p.x + e.translationX / z, p.y + e.translationY / z, e.x, e.y);
+                    scheduleOnRN(on_js, "drag_move", id, p.x + dx.get(), p.y + dy.get(), e.x, e.y);
             }
             else if (m === "link")
             {
@@ -463,6 +573,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                 dx.set(0);
                 dy.set(0);
                 drag_id.set("");
+                lift.set(withTiming(0, { duration: LIFT_MS, easing: Easing.out(Easing.quad) }));
             }
             else if (m === "link")
             {
@@ -491,6 +602,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             pinch_x.set((e.focalX - tx.get()) / zoom.get());
             pinch_y.set((e.focalY - ty.get()) / zoom.get());
             pinch_n.set(e.numberOfPointers);
+            scheduleOnRN(on_js, "moved");
         },
         onUpdate: (e) =>
         {
@@ -541,30 +653,38 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
         return broken ? null : visit_shares(form);
     }, [form, errors]);
 
-    const routes = [];
-    for (const from of [ENTRANCE, ...station_ids(form)])
+    // every line, with how it's drawn right now (kept the same between drawings that change none of it, so the
+    // movement below only looks at real changes)
+    const routes = useMemo(() =>
     {
-        const out = routes_out(form, from);
-        const total = out.reduce((a, [, p]) => a + (Number.isFinite(p) ? p : 0), 0);
-        for (const [to, p] of out)
+        const list = [];
+        const bad_at = (prefix) => Object.keys(errors).some((k) => k.startsWith(prefix));
+        for (const from of [ENTRANCE, ...station_ids(form)])
         {
-            if (!positions[from] || !positions[to])
-                continue;
-            const share = shares === null || total === 0 ? null : (from === ENTRANCE ? 1 : shares[from]) * p / total;
-            const sum_bad = bad(`flow.${from}.sum`) || bad(`routes.${from}.${to}`);
-            const touches_sel = sel !== null && (from === sel || to === sel);
-            const lit = insert_target !== null && insert_target.from === from && insert_target.to === to;
-            routes.push({
-                key: `${from}>${to}`, from: from, to: to, percent: p,
-                width: lit ? 5 : share === null ? 2 : 1.5 + 4.5 * share,
-                color: lit ? COLORS.accent_text : sum_bad ? COLORS.error : link !== null && link.from === from && link.to === to && link.kind === "remove" ? COLORS.error : COLORS.text_faint,
-                faded: sel !== null && !touches_sel && !lit,
-                // percentages: the selected box's when it has a choice, and any that are wrong
-                pill: (from === sel && out.length > 1) || sum_bad,
-                pill_bad: sum_bad,
-            });
+            const out = routes_out(form, from);
+            const total = out.reduce((a, [, p]) => a + (Number.isFinite(p) ? p : 0), 0);
+            for (const [to, p] of out)
+            {
+                if (!positions[from] || !positions[to])
+                    continue;
+                const share = shares === null || total === 0 ? null : (from === ENTRANCE ? 1 : shares[from]) * p / total;
+                const sum_bad = bad_at(`flow.${from}.sum`) || bad_at(`routes.${from}.${to}`);
+                const touches_sel = sel !== null && (from === sel || to === sel);
+                const lit = insert_target !== null && insert_target.from === from && insert_target.to === to;
+                list.push({
+                    key: `${from}>${to}`, from: from, to: to, percent: p,
+                    width: share === null ? 2 : 1.5 + 4.5 * share,
+                    color: sum_bad ? COLORS.error : link !== null && link.from === from && link.to === to && link.kind === "remove" ? COLORS.error : COLORS.text_faint,
+                    // the line a dragged box would go on fades, as the two it would become show instead (GapLine)
+                    faded: lit || (sel !== null && !touches_sel),
+                    // percentages: the selected box's when it has a choice, and any that are wrong
+                    pill: (from === sel && out.length > 1) || sum_bad,
+                    pill_bad: sum_bad,
+                });
+            }
         }
-    }
+        return list;
+    }, [form, positions, shares, errors, sel, insert_target, link, COLORS]);
 
     // the dragged box is drawn last, so it's on top
     const order = boxes.map((b) => b.id).filter((id) => id !== dragging);
@@ -579,6 +699,54 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
         : notice;
     const banner_bad = (link !== null && link.kind !== "add" && link.to !== null) || (over_bin && dragging !== null);
 
+    // --- movement: after each drawing, if boxes moved or lines changed, glide from how things were drawn to the new
+    // picture (see lib/flow_motion.js), and keep fading copies of boxes and lines that went
+    const [ghosts, set_ghosts] = useState(null);
+    const last = useRef(null);
+    const ghost_timer = useRef(null);
+    const ghost_n = useRef(0);
+    useEffect(() => () => clearTimeout(ghost_timer.current), []);
+    useLayoutEffect(() =>
+    {
+        box_sv.set(boxes);
+        const prev = last.current;
+        last.current = { positions: positions, plans: plans, form: form, notes: notes, routes: routes };
+        if (prev === null || (same_positions(prev.positions, positions) && same_plans(prev.plans, plans)))
+            return;
+
+        // where everything is drawn right now (part way through an earlier change, if one is still going)
+        const drawn = drawn_positions(pos_from.get(), pos.get(), t.get());
+        const bin = bin_drop.current;
+        bin_drop.current = null;
+        const keys = new Set(routes.map((r) => r.key));
+        const boxes_gone = gone(prev.positions, positions).filter((id) => drawn[id] !== undefined).map((id) =>
+        {
+            const into_bin = bin !== null && bin.id === id;
+            return {
+                id: id,
+                label: station_label(prev.form, id),
+                sub: id === ENTRANCE || id === EXIT ? null : prev.notes?.[id]?.text ?? station_text(prev.form.stations[id]),
+                changed: prev.notes?.[id]?.changed === true,
+                ghost: { x: drawn[id].x, y: drawn[id].y, to_x: into_bin ? bin.x : drawn[id].x, to_y: into_bin ? bin.y : drawn[id].y, shrink: into_bin ? 0.6 : 0.15, alpha: into_bin ? DIMMED : 1 },
+            };
+        });
+        const lines_gone = prev.routes.filter((r) => !keys.has(r.key) && drawn[r.from] !== undefined && drawn[r.to] !== undefined)
+            .map((r) => ({ ...r, plan: prev.plans[r.key] ?? NO_PLAN, a: drawn[r.from], b: drawn[r.to] }));
+        if (boxes_gone.length > 0 || lines_gone.length > 0)
+        {
+            ghost_n.current += 1;
+            set_ghosts({ n: ghost_n.current, boxes: boxes_gone, lines: lines_gone });
+            clearTimeout(ghost_timer.current);
+            ghost_timer.current = setTimeout(() => set_ghosts(null), MOVE_MS + 80);
+        }
+
+        pos_from.set(drawn);
+        plan_from.set(prev.plans);
+        pos.set(positions);
+        t.set(0);
+        t.set(withTiming(1, SETTLE));
+    }, [boxes, positions, plans, form, notes, routes, box_sv, pos_from, pos, t, plan_from]);
+
     return (
         <View style={styles.map}>
             <GestureDetector gesture={gesture}>
@@ -587,14 +755,38 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                         frame and stays sharp at any zoom. The map's parts are in map points, moved and zoomed together */}
                     {size !== null ? (
                         <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-                            <Dots width={size.w} height={size.h} tx={tx} ty={ty} color={COLORS.text} />
+                            <Dots tx={tx} ty={ty} zoom={zoom} color={COLORS.text} />
                             <Group transform={map_transform}>
-                                {routes.map((r) => (
-                                    <RouteLine key={r.key} from={r.from} to={r.to} plan={plans[r.key] ?? NO_PLAN} color={r.color} width={r.width} faded={r.faded} pos={pos} drag_id={drag_id} dx={dx} dy={dy} />
+                                {ghosts?.lines.map((r) => (
+                                    <GhostLine key={`${ghosts.n}:${r.key}`} from={r.from} to={r.to} a={r.a} b={r.b} plan={r.plan} color={r.color} width={r.width} faded={r.faded} />
                                 ))}
+                                {routes.map((r) => (
+                                    <RouteLine key={r.key} from={r.from} to={r.to} id={r.key} plan={plans[r.key] ?? NO_PLAN} color={r.color} width={r.width} faded={r.faded} fresh={ready} m={m} />
+                                ))}
+                                {insert_target !== null && dragging !== null ? (
+                                    <>
+                                        <GapLine key={`gap:${insert_target.from}`} from={insert_target.from} to={dragging} color={COLORS.accent_text} m={m} />
+                                        <GapLine key={`gap:${insert_target.to}`} from={dragging} to={insert_target.to} color={COLORS.accent_text} m={m} />
+                                    </>
+                                ) : null}
                                 <LinkLine from={link?.from ?? null} color={link?.kind === "remove" || link?.kind === "no" ? COLORS.error : COLORS.accent_text} pos={pos} link_from={link_from} link_x={link_x} link_y={link_y} />
                                 {routes.filter((r) => r.pill).map((r) => (
-                                    <RoutePill key={r.key} from={r.from} to={r.to} plan={plans[r.key] ?? NO_PLAN} percent={r.percent} bad={r.pill_bad} fonts={fonts} font_scale={font_scale} colors={COLORS} pos={pos} drag_id={drag_id} dx={dx} dy={dy} />
+                                    <RoutePill key={r.key} from={r.from} to={r.to} id={r.key} plan={plans[r.key] ?? NO_PLAN} percent={r.percent} bad={r.pill_bad} fonts={fonts} font_scale={font_scale} colors={COLORS} m={m} />
+                                ))}
+                                {ghosts?.boxes.map((b) => (
+                                    <MapBox
+                                        key={`${ghosts.n}:${b.id}`}
+                                        id={b.id}
+                                        label={b.label}
+                                        sub={b.sub}
+                                        changed={b.changed}
+                                        fonts={fonts}
+                                        font_scale={font_scale}
+                                        colors={COLORS}
+                                        shadow={shadow}
+                                        m={m}
+                                        ghost={b.ghost}
+                                    />
                                 ))}
                                 {order.map((id) => (
                                     <MapBox
@@ -607,10 +799,8 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                                         font_scale={font_scale}
                                         colors={COLORS}
                                         shadow={shadow}
-                                        pos={pos}
-                                        drag_id={drag_id}
-                                        dx={dx}
-                                        dy={dy}
+                                        m={m}
+                                        fresh={ready}
                                         selected={id === sel || id === connect_from}
                                         ring={link !== null && link.to === id ? link.kind : null}
                                         bad={box_bad(id)}
@@ -618,7 +808,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                                         leaving={id === dragging && over_bin}
                                     />
                                 ))}
-                                {handle !== null ? <Handle id={handle} position={positions[handle]} tx={tx} zoom={zoom} fit={fit} colors={COLORS} shadow={shadow} /> : null}
+                                {handle !== null ? <Handle key={handle} id={handle} position={positions[handle]} tx={tx} zoom={zoom} fit={fit} colors={COLORS} shadow={shadow} /> : null}
                             </Group>
                         </Canvas>
                     ) : null}
@@ -634,7 +824,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
             </GestureDetector>
 
             {banner ? (
-                <View style={styles.banner_row} pointerEvents="box-none">
+                <Animated.View style={styles.banner_row} pointerEvents="box-none" entering={FadeIn.duration(SHOW_MS)} exiting={FadeOut.duration(SHOW_MS)}>
                     <View style={[styles.banner, banner_bad && styles.banner_bad]} accessibilityLiveRegion="polite">
                         <Text style={[styles.banner_text, banner_bad && styles.banner_text_bad]}>{banner}</Text>
                         {connect_from !== null ? (
@@ -643,23 +833,21 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
                             </Pressable>
                         ) : null}
                     </View>
-                </View>
+                </Animated.View>
             ) : null}
 
             {/* zoom buttons, bottom right above the bar (hidden while dragging, when the bin is there) */}
             {dragging === null ? (
-                <View style={[styles.zoom, { bottom: bottom_room + 12 }]} pointerEvents="box-none">
+                <Animated.View style={[styles.zoom, { bottom: bottom_room + 12 }]} pointerEvents="box-none" entering={FadeIn.duration(SHOW_MS)} exiting={FadeOut.duration(SHOW_MS)}>
                     <RoundButton icon="add" label="Zoom in" on_press={() => zoom_by(ZOOM_STEP)} disabled={zoom_level >= MAX_ZOOM - 0.001} />
                     <RoundButton icon="remove" label="Zoom out" on_press={() => zoom_by(1 / ZOOM_STEP)} disabled={zoom_level <= MIN_ZOOM + 0.001} />
-                </View>
+                </Animated.View>
             ) : null}
 
             {dragging !== null && dragging !== ENTRANCE && dragging !== EXIT ? (
-                <View style={[styles.bin_row, { bottom: Math.max(insets.bottom, 12) + 16 }]} pointerEvents="none">
-                    <View style={[styles.bin, over_bin && styles.bin_over]}>
-                        <Ionicons name="trash-outline" size={28} color={over_bin ? COLORS.surface_solid : COLORS.error} />
-                    </View>
-                </View>
+                <Animated.View style={[styles.bin_row, { bottom: Math.max(insets.bottom, 12) + 16 }]} pointerEvents="none" entering={FadeIn.duration(BIN_MS)} exiting={FadeOut.duration(BIN_MS)}>
+                    <Bin over={over_bin} />
+                </Animated.View>
             ) : null}
         </View>
     );
@@ -685,6 +873,21 @@ const BIN = 72;
 const BIN_REACH = 64;
 // how long a dragged box rests on a line before dropping it there would put it in between
 const DWELL = 350;
+// how long a picked-up box takes to ease up (and down), and a selection ring, + handle or percentage to fade in
+const LIFT_MS = 140;
+const SHOW_MS = 160;
+// how long the bin takes to come up (and go), and its glow to brighten when a station is held over it
+const BIN_MS = 220;
+// the glow under the bin
+const GLOW_W = 300;
+const GLOW_H = 200;
+// how close to the bin a dragged box's finger stops the map scrolling at the edges
+const BIN_CLEAR = 110;
+// how faint the lines not touching the selected box are, and a station held over the bin
+const FADED = 0.25;
+const DIMMED = 0.45;
+// how settling movements ease: quickly, then slowing into place
+const SETTLE = { duration: MOVE_MS, easing: Easing.out(Easing.cubic) };
 
 // how far the map zooms out, and in, and how much each zoom button press zooms
 const MIN_ZOOM = 0.4;
@@ -716,56 +919,104 @@ function no_route_text(to)
     return to === ENTRANCE ? "Nobody goes back to the Entrance" : "That would make a loop";
 }
 
-// a light tick, like the results' page dots
-function tick()
-{
-    const done = Platform.OS === "android"
-        ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Segment_Tick)
-        : Haptics.selectionAsync();
-    done.catch(() => {});
-}
-
-// the dots' spacing and size (as in the mockup)
+// the dots' spacing (in map points, so at zoom 1 as in the mockup) and size (on screen, whatever the zoom)
 const DOT_GAP = 16;
 const DOT_R = 1;
+// zoomed out, every other dot fades away between these on-screen gaps, so the grid doesn't get crowded
+const DOT_FADE_FROM = 8;
+const DOT_FADE_TO = 12;
+
+// the dots as a tiny program run on the graphics chip for every pixel: it finds the nearest grid point and draws a
+// soft-edged dot there. One draw whatever the number of dots (thousands of separate points stuttered while zooming)
+const DOTS_SHADER = Skia.RuntimeEffect.Make(`
+uniform float2 offset;
+uniform float gap;
+uniform float between;
+uniform float alpha;
+uniform float3 ink;
+uniform float radius;
+uniform float px;
+
+half4 main(float2 p)
+{
+    float2 q = (p - offset) / gap;
+    float2 cell = floor(q + 0.5);
+    float dist = length(q - cell) * gap;
+    float a = clamp((radius - dist) / px + 0.5, 0.0, 1.0);
+    float shown = (mod(cell.x, 2.0) < 0.5 && mod(cell.y, 2.0) < 0.5) ? 1.0 : between;
+    float k = a * shown * alpha;
+    return half4(half3(ink * k), half(k));
+}
+`);
 
 /**
- * The dots behind the map (inside the Skia canvas): a fixed grid a little bigger than the view, only slid by less than
- * one gap as the map scrolls (dots repeat, so that looks the same as moving them all). They stay the same size
- * whatever the zoom, like the grid on paper.
+ * The dots behind the map (inside the Skia canvas), fixed to the map: they move and spread out or close up with it as
+ * it scrolls and zooms, but stay the same small size. Zoomed far out every other one fades away (the ones left are
+ * twice as far apart), so the grid doesn't get crowded.
  */
-function Dots({ width, height, tx, ty, color })
+function Dots({ tx, ty, zoom, color })
 {
-    const points = useMemo(() =>
+    // the ink as plain numbers, and how big one of the screen's pixels is, for a crisp edge
+    const ink = useMemo(() =>
     {
-        const list = [];
-        for (let x = DOT_GAP / 2; x < width + DOT_GAP * 2; x += DOT_GAP)
-        {
-            for (let y = DOT_GAP / 2; y < height + DOT_GAP * 2; y += DOT_GAP)
-                list.push(vec(x, y));
-        }
-        return list;
-    }, [width, height]);
-    const transform = useDerivedValue(() =>
+        const c = Skia.Color(color);
+        return [c[0], c[1], c[2]];
+    }, [color]);
+    const px = 1 / PixelRatio.get();
+    const uniforms = useDerivedValue(() =>
     {
-        const wrap = (v) => ((v % DOT_GAP) + DOT_GAP) % DOT_GAP - DOT_GAP;
-        return [{ translateX: wrap(tx.get()) }, { translateY: wrap(ty.get()) }];
+        const g = DOT_GAP * zoom.get();
+        return {
+            offset: [tx.get(), ty.get()],
+            gap: g,
+            between: Math.min(1, Math.max(0, (g - DOT_FADE_FROM) / (DOT_FADE_TO - DOT_FADE_FROM))),
+            alpha: 0.12,
+            ink: ink,
+            radius: DOT_R,
+            px: px,
+        };
     });
+    if (DOTS_SHADER === null)
+        return null;
     return (
-        <Group transform={transform}>
-            <Points points={points} mode="points" color={color} opacity={0.12} strokeWidth={DOT_R * 2} strokeCap="round" />
-        </Group>
+        <Fill>
+            <Shader source={DOTS_SHADER} uniforms={uniforms} />
+        </Fill>
     );
 }
 
-// where a box is right now: its position, plus the drag if it's the one being dragged
-function now_at(pos, drag_id, dx, dy, id)
+// where a box is drawn right now: on its way to its place if the map is still settling after a change (see
+// lib/flow_motion.js), plus the drag if it's the one being dragged; null if it isn't on the map.
+// m holds the shared values: { pos, from, t, plan_from, drag_id, dx, dy, lift, lift_id }
+function now_at(m, id)
 {
     "worklet";
-    const p = pos.get()[id];
-    if (p === undefined)
+    const p = moving_point(m.from.get(), m.pos.get(), m.t.get(), id);
+    if (p === null)
         return null;
-    return drag_id.get() === id ? { x: p.x + dx.get(), y: p.y + dy.get() } : p;
+    return m.drag_id.get() === id ? { x: p.x + m.dx.get(), y: p.y + m.dy.get() } : p;
+}
+
+// a number that starts at 0 and eases up to 1 over ms when the part using it first appears (straight to 1 if shown
+// is false: it was there from the start), for fading things in
+function useAppear(shown, ms)
+{
+    const [first] = useState(shown);
+    const v = useSharedValue(first ? 0 : 1);
+    useEffect(() =>
+    {
+        if (first)
+            v.set(withTiming(1, { duration: ms, easing: Easing.out(Easing.cubic) }));
+    }, [first, v, ms]);
+    return v;
+}
+
+// a number that eases to target over ms whenever target changes (it starts there)
+function useEased(target, ms)
+{
+    const v = useSharedValue(target);
+    useEffect(() => v.set(withTiming(target, { duration: ms, easing: Easing.out(Easing.quad) })), [target, v, ms]);
+    return v;
 }
 
 // an SVG path string as a Skia path (an empty one for none). Made once each time a line changes shape, so Skia
@@ -776,30 +1027,89 @@ function skia_path(d)
     return (d ? Skia.Path.MakeFromSVGString(d) : null) ?? Skia.Path.Make();
 }
 
-// the shape of the route from -> to as it is right now, following its plan (null if either end is gone)
-function useRouteShape(from, to, plan, pos, drag_id, dx, dy)
+// the shape of the route from -> to (key id) as it is right now, following its plan; null if either end is gone.
+// While the map settles after a change, its old curve blends into its new one, so it bends rather than jumps
+function useRouteShape(from, to, id, plan, m)
 {
     const a = box_size(from);
     const b = box_size(to);
     const { out_dx, in_dx, side, bulge } = plan;
     return useDerivedValue(() =>
     {
-        const p = now_at(pos, drag_id, dx, dy, from);
-        const q = now_at(pos, drag_id, dx, dy, to);
-        return p === null || q === null ? null : route_shape(p.x, p.y, a.w, a.h, q.x, q.y, b.w, b.h, out_dx, in_dx, side, bulge);
+        const p = now_at(m, from);
+        const q = now_at(m, to);
+        if (p === null || q === null)
+            return null;
+        const k = m.t.get();
+        const old = m.plan_from.get()[id];
+        const p0 = m.from.get()[from];
+        const q0 = m.from.get()[to];
+        // settled, or a new line (it fades in where it belongs)
+        if (k >= 1 || old === undefined || p0 === undefined || q0 === undefined)
+            return route_shape(p.x, p.y, a.w, a.h, q.x, q.y, b.w, b.h, out_dx, in_dx, side, bulge);
+        const pn = m.pos.get()[from];
+        const qn = m.pos.get()[to];
+        const c0 = route_curve(p0.x, p0.y, a.w, a.h, q0.x, q0.y, b.w, b.h, old.out_dx, old.in_dx, old.side, old.bulge);
+        const c1 = route_curve(pn.x, pn.y, a.w, a.h, qn.x, qn.y, b.w, b.h, out_dx, in_dx, side, bulge);
+        return curve_shape(blend_curve(c0, c1, k));
     });
 }
 
-// a route's line and arrowhead, as Skia paths (from the same SVG path strings route_shape makes)
-function RouteLine({ from, to, plan, color, width, faded, pos, drag_id, dx, dy })
+// a route's line and arrowhead, as Skia paths (from the same SVG path strings route_shape makes). A new one fades in
+// (fresh: the map was already showing), and it fades smoothly when another box is selected
+function RouteLine({ from, to, id, plan, color, width, faded, fresh = false, m })
 {
-    const shape = useRouteShape(from, to, plan, pos, drag_id, dx, dy);
+    const shape = useRouteShape(from, to, id, plan, m);
     const line = useDerivedValue(() => skia_path(shape.get()?.d));
     const arrow = useDerivedValue(() => skia_path(shape.get()?.arrow));
-    const opacity = faded ? 0.25 : 1;
+    const shown = useAppear(fresh, MOVE_MS);
+    const fade = useEased(faded ? FADED : 1, SHOW_MS);
+    const opacity = useDerivedValue(() => shown.get() * fade.get());
     return (
         <>
-            <Path path={line} style="stroke" strokeWidth={width} strokeCap="round" color={color} opacity={opacity} />
+            <Path path={line} style="stroke" strokeWidth={width} strokeCap="butt" color={color} opacity={opacity} />
+            <Path path={arrow} color={color} opacity={opacity} />
+        </>
+    );
+}
+
+// a line that was just removed (or replaced, as when a station is put in between), fading out where it was: a and b
+// are where its ends were drawn, and plan how it went
+function GhostLine({ from, to, a, b, plan, color, width, faded })
+{
+    const s = box_size(from);
+    const e = box_size(to);
+    const shape = route_shape(a.x, a.y, s.w, s.h, b.x, b.y, e.w, e.h, plan.out_dx, plan.in_dx, plan.side, plan.bulge);
+    const line = useMemo(() => skia_path(shape.d), [shape.d]);
+    const arrow = useMemo(() => skia_path(shape.arrow), [shape.arrow]);
+    const going = useAppear(true, MOVE_MS);
+    const opacity = useDerivedValue(() => (1 - going.get()) * (faded ? FADED : 1));
+    return (
+        <>
+            <Path path={line} style="stroke" strokeWidth={width} strokeCap="butt" color={color} opacity={opacity} />
+            <Path path={arrow} color={color} opacity={opacity} />
+        </>
+    );
+}
+
+// while a dragged box rests on a line, the two lines it would make if dropped there (from -> the box -> to), drawn
+// straight from box to box and faded in
+function GapLine({ from, to, color, m })
+{
+    const a = box_size(from);
+    const b = box_size(to);
+    const shape = useDerivedValue(() =>
+    {
+        const p = now_at(m, from);
+        const q = now_at(m, to);
+        return p === null || q === null ? null : route_shape(p.x, p.y, a.w, a.h, q.x, q.y, b.w, b.h, 0, 0, 0, 0);
+    });
+    const line = useDerivedValue(() => skia_path(shape.get()?.d));
+    const arrow = useDerivedValue(() => skia_path(shape.get()?.arrow));
+    const opacity = useAppear(true, SHOW_MS);
+    return (
+        <>
+            <Path path={line} style="stroke" strokeWidth={3} strokeCap="butt" color={color} opacity={opacity} />
             <Path path={arrow} color={color} opacity={opacity} />
         </>
     );
@@ -878,16 +1188,17 @@ function Outline({ x, y, w, h, r, width, color })
     return <RoundedRect x={x + width / 2} y={y + width / 2} width={w - width} height={h - width} r={Math.max(0, r - width / 2)} style="stroke" strokeWidth={width} color={color} />;
 }
 
-// a route's percentage, in the middle of its line
-function RoutePill({ from, to, plan, percent, bad, fonts, font_scale, colors, pos, drag_id, dx, dy })
+// a route's percentage, in the middle of its line (fading in when its box is selected)
+function RoutePill({ from, to, id, plan, percent, bad, fonts, font_scale, colors, m })
 {
-    const shape = useRouteShape(from, to, plan, pos, drag_id, dx, dy);
+    const shape = useRouteShape(from, to, id, plan, m);
     const transform = useDerivedValue(() =>
     {
         const s = shape.get();
         return s === null ? [] : [{ translateX: s.mx - PILL_W / 2 }, { translateY: s.my - PILL_H / 2 }];
     });
-    const opacity = useDerivedValue(() => shape.get() === null ? 0 : 1);
+    const shown = useAppear(true, SHOW_MS);
+    const opacity = useDerivedValue(() => shape.get() === null ? 0 : shown.get());
     const label = Number.isFinite(percent) ? `${percent}%` : "–%";
     const text = useMemo(() => make_text(fonts, label, 12 * font_scale, true, bad ? colors.error : colors.text, PILL_W), [fonts, label, font_scale, bad, colors]);
     return (
@@ -904,23 +1215,40 @@ function RoutePill({ from, to, plan, percent, bad, fonts, font_scale, colors, po
  * outline shows what's going on: green when selected (or a route from the + would be added), red for problems (or a
  * route that would be removed or can't be), amber for values to check. Drawn round its centre, so it can grow a
  * little while it's dragged.
+ *
+ * Movement: a new box (fresh: the map was already showing) fades in, growing slightly; a picked-up one eases up; the
+ * selection ring fades in. A ghost is a copy of a box that was just removed, fading out from where it was drawn
+ * ({ x, y }) while moving to { to_x, to_y } (the bin, when dropped there), shrinking by shrink, from opacity alpha.
  */
-function MapBox({ id, label, sub, changed = false, fonts, font_scale, colors, shadow, pos, drag_id, dx, dy, selected, ring, bad, guessed, leaving })
+function MapBox({ id, label, sub, changed = false, fonts, font_scale, colors, shadow, m, fresh = false, ghost = null, selected = false, ring = null, bad = false, guessed = false, leaving = false })
 {
     const fixed = id === ENTRANCE || id === EXIT;
     const { w, h } = box_size(id);
+    // 0 to 1: fading in (a new box) or out (a ghost)
+    const life = useAppear(fresh || ghost !== null, MOVE_MS);
     const transform = useDerivedValue(() =>
     {
-        const p = now_at(pos, drag_id, dx, dy, id);
+        const k = life.get();
+        if (ghost !== null)
+            return [{ translateX: blend(ghost.x, ghost.to_x, k) }, { translateY: blend(ghost.y, ghost.to_y, k) }, { scale: 1 - ghost.shrink * k }];
+        const p = now_at(m, id);
         if (p === null)
             return [];
-        return [{ translateX: p.x }, { translateY: p.y }, { scale: drag_id.get() === id ? 1.05 : 1 }];
+        const lifted = m.lift_id.get() === id ? 1 + 0.05 * m.lift.get() : 1;
+        return [{ translateX: p.x }, { translateY: p.y }, { scale: (0.85 + 0.15 * k) * lifted }];
     });
-    const shown = useDerivedValue(() => now_at(pos, drag_id, dx, dy, id) === null ? 0 : 1);
+    const shown = useDerivedValue(() =>
+    {
+        if (ghost !== null)
+            return (1 - life.get()) * ghost.alpha;
+        return now_at(m, id) === null ? 0 : life.get();
+    });
+    const ring_shown = useEased(selected ? 1 : 0, SHOW_MS);
+    const dim = useEased(leaving ? DIMMED : 1, SHOW_MS);
 
     const edge = ring === "add" ? colors.accent_text : ring === "remove" || ring === "no" ? colors.error
-        : selected ? colors.accent_text : bad ? colors.error : guessed ? colors.starred : changed ? colors.accent : fixed ? colors.text : colors.glass_edge;
-    const border = selected || ring ? 3 : changed ? 2 : 1.5;
+        : bad ? colors.error : guessed ? colors.starred : changed ? colors.accent : fixed ? colors.text : colors.glass_edge;
+    const border = ring ? 3 : changed ? 2 : 1.5;
     // a results setup's station whose workers changed: a soft lime tint, as in the results list
     const fill = fixed ? colors.text : changed ? colors.accent_light : colors.surface_solid;
     const r = RADIUS.input;
@@ -937,10 +1265,16 @@ function MapBox({ id, label, sub, changed = false, fonts, font_scale, colors, sh
 
     return (
         <Group transform={transform} opacity={shown}>
-            <Group opacity={leaving ? 0.45 : 1}>
+            <Group opacity={dim}>
                 <BoxShadow shadow={shadow} x={-w / 2} y={-h / 2} w={w} h={h} r={r} />
                 <RoundedRect x={-w / 2} y={-h / 2} width={w} height={h} r={r} color={fill} />
                 <Outline x={-w / 2} y={-h / 2} w={w} h={h} r={r} width={border} color={edge} />
+                {/* the selection ring, over the usual edge (a ring from the + handle shows instead) */}
+                {ring === null ? (
+                    <Group opacity={ring_shown}>
+                        <Outline x={-w / 2} y={-h / 2} w={w} h={h} r={r} width={3} color={colors.accent_text} />
+                    </Group>
+                ) : null}
                 {text !== null ? (
                     <Group transform={[{ translateX: -w / 2 }, { translateY: -h / 2 }]}>
                         <Paragraph paragraph={text.name} x={text.place.name_x} y={text.place.name_y} width={box_name_room(w, bad)} />
@@ -966,23 +1300,67 @@ function AlertMark({ x, y, color, ink })
 }
 
 // the + at the side of the selected box: drag it onto a box, or tap it and then a box, to add (or remove) a route.
-// It moves to the box's left side when its right side is off the edge of the view
+// It moves to the box's left side when its right side is off the edge of the view, and pops in when it appears
 function Handle({ id, position, tx, zoom, fit, colors, shadow })
 {
+    const shown = useAppear(true, SHOW_MS);
     const transform = useDerivedValue(() =>
     {
         const h = handle_point(position, id, tx.get(), zoom.get(), fit.get().w);
-        return [{ translateX: h.x }, { translateY: h.y }];
+        return [{ translateX: h.x }, { translateY: h.y }, { scale: 0.6 + 0.4 * shown.get() }];
     });
     const r = HANDLE_SIZE / 2;
     const arm = 6;
     return (
-        <Group transform={transform}>
+        <Group transform={transform} opacity={shown}>
             <BoxShadow shadow={shadow} x={-r} y={-r} w={HANDLE_SIZE} h={HANDLE_SIZE} r={r} />
             <Circle cx={0} cy={0} r={r} color={colors.accent} />
             <Line p1={vec(-arm, 0)} p2={vec(arm, 0)} strokeWidth={2} strokeCap="round" color={colors.on_accent} />
             <Line p1={vec(0, -arm)} p2={vec(0, arm)} strokeWidth={2} strokeCap="round" color={colors.on_accent} />
         </Group>
+    );
+}
+
+/**
+ * The bin at the bottom while a station is dragged, with a soft red glow under it. It pops up with a little bounce;
+ * when the station is over it, it grows, turns red, the glow brightens and the bin gives a wiggle.
+ */
+function Bin({ over })
+{
+    const { COLORS } = useTheme();
+    const styles = useThemedStyles(make_styles);
+    const shown = useAppear(true, BIN_MS);
+    const grow = useEased(over ? 1 : 0, SHOW_MS);
+    const bright = useEased(over ? 1 : 0.45, BIN_MS);
+    const tilt = useSharedValue(0);
+    useEffect(() =>
+    {
+        // a quick shake that dies down (just one when held still; Reduce Motion skips it)
+        if (over)
+            tilt.set(withSequence(
+                withTiming(-14, { duration: 70 }), withTiming(11, { duration: 80 }), withTiming(-7, { duration: 80 }),
+                withTiming(3, { duration: 70 }), withTiming(0, { duration: 70 }),
+            ));
+    }, [over, tilt]);
+    const bin_style = useAnimatedStyle(() =>
+    {
+        // overshoots a touch on the way up
+        const k = shown.get();
+        const pop = 0.6 + 0.4 * k + 0.12 * Math.sin(Math.PI * k);
+        return { transform: [{ scale: pop * (1 + 0.15 * grow.get()) }] };
+    });
+    const icon_style = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt.get()}deg` }] }));
+    const glow_style = useAnimatedStyle(() => ({ opacity: bright.get() * shown.get() }));
+    const glow = `radial-gradient(ellipse at center, rgba(${COLORS.error_rgb}, 0.5) 0%, rgba(${COLORS.error_rgb}, 0) 68%)`;
+    return (
+        <View style={styles.bin_spot}>
+            <Animated.View style={[styles.bin_glow, { backgroundImage: glow }, glow_style]} />
+            <Animated.View style={[styles.bin, over && styles.bin_over, bin_style]}>
+                <Animated.View style={icon_style}>
+                    <Ionicons name="trash-outline" size={28} color={over ? COLORS.surface_solid : COLORS.error} />
+                </Animated.View>
+            </Animated.View>
+        </View>
     );
 }
 
@@ -1056,5 +1434,8 @@ const make_styles = ({ COLORS, CARD_SHADOW }) => StyleSheet.create({
         width: BIN, height: BIN, borderRadius: BIN / 2, alignItems: "center", justifyContent: "center",
         backgroundColor: COLORS.surface_solid, borderWidth: 2.5, borderColor: COLORS.error, ...CARD_SHADOW,
     },
-    bin_over: { backgroundColor: COLORS.error, transform: [{ scale: 1.15 }] },
+    bin_over: { backgroundColor: COLORS.error },
+    bin_spot: { width: BIN, height: BIN },
+    // centred a little below the bin, so it lights the bottom of the screen
+    bin_glow: { position: "absolute", width: GLOW_W, height: GLOW_H, left: (BIN - GLOW_W) / 2, top: (BIN - GLOW_H) / 2 + 24 },
 });

@@ -277,6 +277,13 @@ test("a line downwards leaves the bottom of one box and arrives at the top of th
     const shape = route_shape(0, 0, 100, 50, 40, 200, 100, 50);
     assert.match(shape.d, /^M0 25C/);
     assert.match(shape.arrow, /^M40 175L/, "the arrow's tip is where the line arrives");
+    // the line itself stops at the arrowhead's base (9 back from the tip, less a hair of overlap), still heading the
+    // same way, so it doesn't show through the arrowhead or poke out past its tip
+    const nums = shape.d.slice(shape.d.indexOf("C") + 1).split(/[ ]/).map(Number);
+    const [c2x, c2y, ex, ey] = nums.slice(2);
+    assert.ok(Math.abs(Math.hypot(ex - c.ex, ey - c.ey) - 8.5) < 0.15, `the line ends 8.5 short of the tip, not at (${ex}, ${ey})`);
+    const along = ((c.ex - c.c2x) * (ex - c2x) + (c.ey - c.c2y) * (ey - c2y)) / (Math.hypot(c.ex - c.c2x, c.ey - c.c2y) * Math.hypot(ex - c2x, ey - c2y));
+    assert.ok(along > 0.9999, "the line still arrives heading the way the arrow points");
     assert.ok(shape.my > 25 && shape.my < 175, "the middle is between the boxes");
 });
 
@@ -546,16 +553,19 @@ test("tidy_up lays everything out again as one step, and doing it twice records 
 
 // Reanimated copies a worklet's outside values when the function is created, as the file loads, so a module constant a
 // worklet uses must be declared above it (one declared below is copied as undefined: lines came out as NaN and the
-// app crashed). Node runs these functions without that step, so the other tests can't see it; this reads the files.
-test("module constants used by top-level worklets are declared above them", () =>
+// app crashed). The same goes for the file's own functions it calls: Reanimated turns each worklet function into a
+// value made in file order, so calling one defined further down failed with "undefined is not a function" (route_shape
+// calling curve_shape). Node runs these functions without that step, so the other tests can't see it; this reads the
+// files.
+test("module constants and functions used by top-level worklets are declared above them", () =>
 {
-    for (const file of ["../src/lib/flow_geometry.js", "../src/flow/FlowMap.js"])
+    for (const file of ["../src/lib/flow_geometry.js", "../src/flow/FlowMap.js", "../src/lib/flow_motion.js"])
     {
         const lines = readFileSync(new URL(file, import.meta.url), "utf8").split(/\r?\n/);
         const constants = new Map();
         lines.forEach((line, i) =>
         {
-            const m = line.match(/^(?:export )?const ([A-Za-z_][A-Za-z0-9_]*) =/);
+            const m = line.match(/^(?:export )?const ([A-Za-z_][A-Za-z0-9_]*) =/) ?? line.match(/^(?:export )?function ([A-Za-z_][A-Za-z0-9_]*)\(/);
             if (m)
                 constants.set(m[1], i);
         });
@@ -567,10 +577,11 @@ test("module constants used by top-level worklets are declared above them", () =
                 return;
             // the function's body: up to the closing brace at the start of a line
             const end = lines.findIndex((l, j) => j > i && l === "}");
-            const body = lines.slice(i + 1, end).join("\n");
+            // (comments left out: they can mention anything)
+            const body = lines.slice(i + 1, end).join("\n").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
             for (const [name, at] of constants)
             {
-                if (new RegExp(`\\b${name}\\b`).test(body))
+                if (name !== m[1] && new RegExp(`\\b${name}\\b`).test(body))
                     assert.ok(at < i, `${file}: worklet ${m[1]} uses ${name}, declared below it (line ${at + 1})`);
             }
             checked++;

@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeInDown, FadeOutDown, LayoutAnimationConfig } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
@@ -136,17 +137,26 @@ export default function FlowEditorScreen()
                 </View>
             </View>
 
-            {dragging ? null : (
-                <BottomBar on_height={set_bar_height} style={styles.bar_row}>
-                    <PrimaryButton label="Add station" icon="add" on_press={press_add} disabled={full} style={styles.bar_main} />
-                    {view === "map" ? <OutlineButton label="Tidy up" icon="grid-outline" on_press={tidy_up} compact style={styles.bar_side} hint="Lays the map out again in neat rows" /> : null}
-                </BottomBar>
-            )}
+            {/* slides down out of the way while a station is dragged (the bin comes up in its place), and back after;
+                just there when the editor opens */}
+            <LayoutAnimationConfig skipEntering>
+                {dragging ? null : (
+                    <Animated.View style={StyleSheet.absoluteFill} pointerEvents="box-none" entering={FadeInDown.duration(BAR_MS)} exiting={FadeOutDown.duration(BAR_MS)}>
+                        <BottomBar on_height={set_bar_height} style={styles.bar_row}>
+                            <PrimaryButton label="Add station" icon="add" on_press={press_add} disabled={full} style={styles.bar_main} />
+                            {view === "map" ? <OutlineButton label="Tidy up" icon="grid-outline" on_press={tidy_up} compact style={styles.bar_side} hint="Lays the map out again in neat rows" /> : null}
+                        </BottomBar>
+                    </Animated.View>
+                )}
+            </LayoutAnimationConfig>
 
             <StationSheet id={sheet_gone ? null : sheet} on_close={() => set_sheet(null)} />
         </View>
     );
 }
+
+// how long the bottom bar takes to slide away while a station is dragged, and back
+const BAR_MS = 220;
 
 // the Map / List switch: a pill with the chosen one in lime ink
 function ViewSwitch({ view, on_change })

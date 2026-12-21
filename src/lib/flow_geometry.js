@@ -22,7 +22,8 @@ export const END_W = 128;
 export const END_H = 46;
 // how far apart Tidy up puts boxes: centre to centre across a row, and from one row to the next
 export const COL = 176;
-export const ROW = 124;
+// (rows leave a good stretch of line between boxes, so a box can easily be dropped on one to go in between)
+export const ROW = 156;
 
 // Constants used by the worklets below must be declared ABOVE them: Reanimated copies a worklet's outside values
 // when the function is created at load time, so one declared further down would be copied empty (and lines drawn
@@ -350,14 +351,16 @@ function n1(v)
     return Math.round(v * 10) / 10;
 }
 
+// how far a line runs on into its arrowhead's base (see curve_shape)
+const ARROW_JOIN = 0.5;
+
 /**
- * What's drawn for a route from box A to box B (see route_curve): { d, arrow, mx, my } - the SVG path of the line,
- * the SVG path of the arrowhead at B, and the middle of the line (where its percentage label goes).
+ * What's drawn for a curve from route_curve (or one part of the way between two, while the map moves; see
+ * flow_motion.js): { d, arrow, mx, my } as for route_shape.
  */
-export function route_shape(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side, bulge)
+export function curve_shape(c)
 {
     "worklet";
-    const c = route_curve(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side, bulge);
     // a number that isn't one would make the SVG path invalid, which crashes the app: draw nothing instead
     if (!Number.isFinite(c.sx + c.sy + c.c1x + c.c1y + c.c2x + c.c2y + c.ex + c.ey))
         return { d: "M0 0", arrow: "M0 0", mx: 0, my: 0 };
@@ -382,12 +385,29 @@ export function route_shape(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side,
     const bx2 = c.ex - dx * L + dy * W;
     const by2 = c.ey - dy * L - dx * W;
     const m = curve_point(c, 0.5);
+    // the line stops where the arrowhead starts (overlapping it a hair, so no seam shows), so it doesn't run through
+    // the arrowhead and poke out past its tip; its last handle moves back the same way, so it still arrives straight
+    const back = L - ARROW_JOIN;
+    const ex = c.ex - dx * back;
+    const ey = c.ey - dy * back;
+    const c2x = c.c2x - dx * back;
+    const c2y = c.c2y - dy * back;
     return {
-        d: `M${n1(c.sx)} ${n1(c.sy)}C${n1(c.c1x)} ${n1(c.c1y)} ${n1(c.c2x)} ${n1(c.c2y)} ${n1(c.ex)} ${n1(c.ey)}`,
+        d: `M${n1(c.sx)} ${n1(c.sy)}C${n1(c.c1x)} ${n1(c.c1y)} ${n1(c2x)} ${n1(c2y)} ${n1(ex)} ${n1(ey)}`,
         arrow: `M${n1(c.ex)} ${n1(c.ey)}L${n1(bx1)} ${n1(by1)}L${n1(bx2)} ${n1(by2)}Z`,
         mx: m.x,
         my: m.y,
     };
+}
+
+/**
+ * What's drawn for a route from box A to box B (see route_curve): { d, arrow, mx, my } - the SVG path of the line,
+ * the SVG path of the arrowhead at B, and the middle of the line (where its percentage label goes).
+ */
+export function route_shape(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side, bulge)
+{
+    "worklet";
+    return curve_shape(route_curve(ax, ay, aw, ah, bx, by, bw, bh, out_dx, in_dx, side, bulge));
 }
 
 // the curve between two boxes in a positions map, following the route's plan if it has one
