@@ -78,8 +78,8 @@ export default function RunMapScreen()
                         <Animated.View style={styles.caption_row} pointerEvents="none" exiting={FadeOut.duration(HINT_FADE_MS)}>
                             <Text style={styles.caption}>
                                 {setup !== null && Object.values(notes).some((n) => n.changed)
-                                    ? "Stations in lime have a different number of workers than now. Tap one to see where people go next."
-                                    : "Tap a station to see where people go next."}
+                                    ? "Stations in lime have a different number of workers than now. Tap one to see where customers go next."
+                                    : "Tap a station to see where customers go next."}
                             </Text>
                         </Animated.View>
                     ) : null}

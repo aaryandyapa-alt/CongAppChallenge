@@ -125,7 +125,7 @@ export default function FlowEditorScreen()
                     />
                 ) : (
                     <ScrollView contentContainerStyle={[styles.body, { paddingBottom: bar_height + 20 }]}>
-                        <Text style={styles.intro}>Tap a station to change it and where people go next.</Text>
+                        <Text style={styles.intro}>Tap a station to change it and where customers go next.</Text>
                         <FlowPreview form={form} errors={errors} starred={draft.starred} on_open={set_sheet} />
                         {full ? <Text style={styles.full}>{`That's the most stations a run can have (${MAX_STATIONS}).`}</Text> : null}
                     </ScrollView>

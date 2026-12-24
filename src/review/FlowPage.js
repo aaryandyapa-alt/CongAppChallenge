@@ -34,7 +34,7 @@ export default function FlowPage({ draft, errors })
 
     return (
         <>
-            <Text style={styles.intro}>Your stations and where people go after each one. Open the editor to add stations, connect them and change their details.</Text>
+            <Text style={styles.intro}>Your stations and where customers go after each one. Open the editor to add stations, connect them and change their details.</Text>
 
             <FlowPreview form={form} errors={errors} starred={draft.starred} />
             <Text style={styles.stats}>{stats}</Text>

@@ -127,9 +127,9 @@ test("the wording for workers, changes, busy and shares", () =>
     assert.equal(change_text(-1, true), ", 1 fewer than now");
     assert.equal(busy_text(0.004), "Busy under 1% of the time");
     assert.equal(busy_text(0.82), "Busy 82% of the time");
-    assert.equal(share_text(1), "Everyone comes here");
-    assert.equal(share_text(0.6), "60% of people come here");
+    assert.equal(share_text(1), "All customers come here");
+    assert.equal(share_text(0.6), "60% of customers come here");
     // nearly everyone is still not everyone
-    assert.equal(share_text(0.99), "99% of people come here");
-    assert.equal(share_text(0.003), "Under 1% of people come here");
+    assert.equal(share_text(0.99), "99% of customers come here");
+    assert.equal(share_text(0.003), "Under 1% of customers come here");
 });

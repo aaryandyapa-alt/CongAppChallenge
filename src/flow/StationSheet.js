@@ -100,12 +100,12 @@ export default function StationSheet({ id, on_close })
                 ) : null}
 
                 {is_entrance ? (
-                    <Text style={styles.note}>Everyone starts here, arriving as set on the Your day page.</Text>
+                    <Text style={styles.note}>Customers start here, arriving as set on the Your day page.</Text>
                 ) : (
                     <StationPage draft={draft} errors={errors} edit_field={edit_field} id={id} />
                 )}
 
-                <Text style={styles.heading} accessibilityRole="header">{is_entrance ? (pro ? "Routes from the Entrance" : "Where do people go first?") : (pro ? "Routes out" : "Where do people go next?")}</Text>
+                <Text style={styles.heading} accessibilityRole="header">{is_entrance ? (pro ? "Routes from the Entrance" : "Where do customers go first?") : (pro ? "Routes out" : "Where do customers go next?")}</Text>
                 {out.length === 0 ? <Text style={styles.empty}>Nowhere yet. Add a route below.</Text> : null}
                 {choice ? (
                     <Animated.View entering={SHOW} exiting={HIDE}>
@@ -125,7 +125,7 @@ export default function StationSheet({ id, on_close })
                                 {choice ? (
                                     <StarredContext value={guessed(to)}>
                                         <NumberInput
-                                            label={`Percent of people going to ${name}${guessed(to) ? ", guessed by the AI, please check it" : ""}`}
+                                            label={`Percent of customers going to ${name}${guessed(to) ? ", guessed by the AI, please check it" : ""}`}
                                             suffix="%"
                                             value={p}
                                             on_change={(v) => edit_field(`routes.${id}.${to}`, v)}
@@ -134,7 +134,7 @@ export default function StationSheet({ id, on_close })
                                         />
                                     </StarredContext>
                                 ) : (
-                                    <Text style={styles.everyone}>Everyone</Text>
+                                    <Text style={styles.everyone}>All customers</Text>
                                 )}
                                 <RoundButton icon="close" label={`Remove the route to ${name}`} on_press={() => remove_route(id, to)} />
                             </View>
@@ -163,14 +163,14 @@ export default function StationSheet({ id, on_close })
                             icon="add"
                             options={targets.map((to) => ({ value: to, label: station_label(form, to) }))}
                             on_choose={(to) => add_route(id, to)}
-                            hint="Opens a list of where people could go next"
+                            hint="Opens a list of where customers could go next"
                         />
                     </Animated.View>
                 ) : null}
 
                 {is_entrance ? null : (
                     <>
-                        <Text style={styles.heading} accessibilityRole="header">{pro ? "Routes in" : "Where do people come from?"}</Text>
+                        <Text style={styles.heading} accessibilityRole="header">{pro ? "Routes in" : "Where do customers come from?"}</Text>
                         {from.length === 0 ? (
                             <Text style={styles.empty}>Nowhere yet, so nobody can get here. Add a route below.</Text>
                         ) : (
@@ -195,7 +195,7 @@ export default function StationSheet({ id, on_close })
                                     icon="add"
                                     options={sources.map((f) => ({ value: f, label: station_label(form, f) }))}
                                     on_choose={(f) => add_route(f, id)}
-                                    hint="Opens a list of where people could come here from"
+                                    hint="Opens a list of where customers could come here from"
                                 />
                             </View>
                         ) : null}
