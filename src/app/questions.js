@@ -16,6 +16,11 @@ import { useSettings } from "../state/SettingsContext.js";
 import { FONTS, RADIUS } from "../components/theme.js";
 import { useTheme, useThemedStyles } from "../components/ThemeContext.js";
 
+// a grey example inside an empty answer box (kept here, not in lib/questions.js, which the AI server also reads)
+const EXAMPLES = {
+    steps: "e.g. Start at intake, then some customers go to groceries and some to clothing, then checkout",
+};
+
 /**
  * Simple mode: the five questions on one scrolling screen, answered in the user's own words.
  * Submit sends them all to the AI in one call (on the Generating screen); Skip goes straight to the pages, all blank.
@@ -88,7 +93,7 @@ export default function QuestionsScreen()
 
                         {QUESTIONS.map((q, i) => (
                             <View key={q.key} style={styles.question}>
-                                <Text style={styles.question_text}>{i + 1}. {q.text}</Text>
+                                <Text style={styles.question_text}>{i + 1}. {q.shown ?? q.text}</Text>
                                 <TextInput
                                     style={[styles.box, i === 0 && show_error && steps_missing && styles.box_error]}
                                     value={answers[q.key]}
@@ -96,7 +101,9 @@ export default function QuestionsScreen()
                                     multiline
                                     textAlignVertical="top"
                                     maxLength={1000}
-                                    accessibilityLabel={q.text}
+                                    placeholder={EXAMPLES[q.key]}
+                                    placeholderTextColor={COLORS.placeholder}
+                                    accessibilityLabel={q.shown ?? q.text}
                                 />
                                 {i === 0 && show_error && steps_missing ? (
                                     <Text style={styles.error} accessibilityLiveRegion="polite">Please answer this one, or tap Skip to fill in the pages yourself.</Text>

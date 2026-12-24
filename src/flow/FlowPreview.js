@@ -42,7 +42,7 @@ export default function FlowPreview({ form, errors = {}, starred = {}, on_open =
                 {
                     const fixed = id === ENTRANCE || id === EXIT;
                     const label = station_label(form, id);
-                    const sub = id === ENTRANCE ? "Everyone starts here" : id === EXIT ? "Everyone leaves here" : station_text(form.stations[id]);
+                    const sub = id === ENTRANCE ? "Customers start here" : id === EXIT ? "Customers leave here" : station_text(form.stations[id]);
                     const routes = id === EXIT ? null : routes_text(form, id);
                     const bad = mine(errors, id);
                     const guessed = !bad && mine(starred, id);

@@ -691,7 +691,7 @@ export default function FlowMap({ form, errors = {}, starred = {}, on_open, bott
     if (dragging !== null && positions[dragging])
         order.push(dragging);
 
-    const banner = connect_from !== null ? `Tap where people go next from ${station_label(form, connect_from)}`
+    const banner = connect_from !== null ? `Tap where customers go next from ${station_label(form, connect_from)}`
         : link !== null && link.to !== null ? (link.kind === "add" ? `Add a route to ${station_label(form, link.to)}`
             : link.kind === "remove" ? `Remove the route to ${station_label(form, link.to)}` : no_route_text(link.to))
         : over_bin && dragging !== null ? `Let go to remove ${station_label(form, dragging)}`

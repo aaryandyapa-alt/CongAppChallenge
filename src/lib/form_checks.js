@@ -49,11 +49,11 @@ export function check_form(form, mode)
 
     // arrivals
     if (is_blank(a.type))
-        errors["arrivals.type"] = "Choose how people arrive.";
+        errors["arrivals.type"] = "Choose how customers arrive.";
     if (is_blank(a.per_hour))
-        errors["arrivals.per_hour"] = "Enter about how many people come in per hour.";
+        errors["arrivals.per_hour"] = "Enter about how many customers come in per hour.";
     else if (a.per_hour <= 0)
-        errors["arrivals.per_hour"] = "People per hour must be more than 0.";
+        errors["arrivals.per_hour"] = "Customers per hour must be more than 0.";
 
     // the peak and how strong it is only matter for bursts
     if (a.type === "bursty")
@@ -93,7 +93,7 @@ export function check_form(form, mode)
         }
 
         if (is_blank(s.minutes))
-            errors[p + "minutes"] = "Enter about how many minutes each person spends here.";
+            errors[p + "minutes"] = "Enter about how many minutes each customer spends here.";
         else if (s.minutes <= 0)
             errors[p + "minutes"] = "Minutes must be more than 0.";
 
@@ -168,6 +168,24 @@ export function check_overload(form)
 
     const capacity = 60 * workers / minutes;
     return per_hour > capacity ? { arrivals: per_hour, capacity: capacity } : null;
+}
+
+/**
+ * Whether there's only one way to place the workers, so the results can only show the current setup. The optimizer
+ * keeps the total and gives every staffed station at least 1 worker (calculate_combinations in optimization.js), so
+ * that happens when only one station is staffed, or when each staffed station has exactly 1.
+ *
+ * @returns {"one_station"|"one_each"|null} Which of the two it is; null if there's more than one way, or if a staffed
+ *     station's workers aren't filled in correctly yet.
+ */
+export function single_arrangement(form)
+{
+    const staffed = station_list(form).filter((s) => !s.customer_led);
+    if (staffed.length === 0 || staffed.some((s) => !is_whole(s.workers) || s.workers < 1))
+        return null;
+    if (staffed.length === 1)
+        return "one_station";
+    return staffed.every((s) => s.workers === 1) ? "one_each" : null;
 }
 
 /**

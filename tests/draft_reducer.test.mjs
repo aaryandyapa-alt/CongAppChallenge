@@ -80,7 +80,7 @@ test("the sample run blanks and stars its practice fields", () =>
     const draft = run({ type: "begin_sample", schema: SAMPLE, practice: practice });
     assert.equal(draft.form.arrivals.per_hour, null);
     assert.deepEqual(draft.starred, { "basics.open_time": true, "stations.s1.workers": true });
-    assert.equal(check_form(draft.form, "simple")["arrivals.per_hour"], "Enter about how many people come in per hour.");
+    assert.equal(check_form(draft.form, "simple")["arrivals.per_hour"], "Enter about how many customers come in per hour.");
 });
 
 // --- flow actions --------------------------------------------------------------------------------------------------

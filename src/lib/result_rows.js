@@ -76,13 +76,13 @@ export function busy_text(busy)
     return `Busy ${percent < 1 ? "under 1" : percent}% of the time`;
 }
 
-// "60% of people come here", "Everyone comes here" or "Under 1% of people come here"
+// "60% of customers come here", "All customers come here" or "Under 1% of customers come here"
 export function share_text(share)
 {
     const percent = Math.round(share * 100);
     if (percent >= 100)
-        return "Everyone comes here";
-    return `${percent < 1 ? "Under 1" : percent}% of people come here`;
+        return "All customers come here";
+    return `${percent < 1 ? "Under 1" : percent}% of customers come here`;
 }
 
 /**

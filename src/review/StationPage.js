@@ -8,8 +8,8 @@ import { FONTS, RADIUS } from "../components/theme.js";
 import { useTheme, useThemedStyles } from "../components/ThemeContext.js";
 
 export const STATION_TYPE_OPTIONS = [
-    { value: "staffed", label: "Staffed: workers help each person" },
-    { value: "customer_led", label: "Customer-led: people do it themselves" },
+    { value: "staffed", label: "Staffed: workers help each customer" },
+    { value: "customer_led", label: "Customer-led: customers do it themselves" },
 ];
 const PRO_STATION_TYPE_OPTIONS = [
     { value: "staffed", label: "Staffed" },
@@ -57,12 +57,12 @@ export default function StationPage({ draft, errors, edit_field, id })
             </StarredField>
 
             {s.customer_led ? null : (
-                <StarredField label={pro ? "Workers" : "How many people work here?"} {...status("workers")}>
+                <StarredField label={pro ? "Workers" : "How many workers are here?"} {...status("workers")}>
                     <NumberInput label="Workers at this station" whole suffix={pro ? null : "workers"} value={s.workers} on_change={(v) => edit("workers", v)} has_error={!!errors[p + "workers"]} />
                 </StarredField>
             )}
 
-            <StarredField label={pro ? "Mean time at station" : "On average, how long does each person spend here?"} {...status("minutes")}>
+            <StarredField label={pro ? "Mean time at station" : "On average, how long does each customer spend here?"} {...status("minutes")}>
                 <NumberInput label="Average minutes" suffix="mins" value={s.minutes} on_change={(v) => edit("minutes", v)} has_error={!!errors[p + "minutes"]} />
             </StarredField>
 
@@ -79,7 +79,7 @@ export default function StationPage({ draft, errors, edit_field, id })
                     ) : null}
                 </>
             ) : (
-                <StarredField label="Does that time vary much from person to person?" {...status("variance_level")}>
+                <StarredField label="Does that time vary much from customer to customer?" {...status("variance_level")}>
                     <LevelPicker label="How much the time varies" options={VARIANCE_OPTIONS} value={s.variance_level} on_change={(v) => edit("variance_level", v)} has_error={!!errors[p + "variance_level"]} />
                 </StarredField>
             )}

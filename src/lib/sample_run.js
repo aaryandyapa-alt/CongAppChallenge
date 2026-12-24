@@ -42,7 +42,7 @@ export const SAMPLE_PRACTICE = {
         },
         "arrivals.per_hour": {
             kind: "red",
-            text: "Red means something needs fixing before you can simulate. This one's empty: type how many people come in per hour (this sample uses 25).",
+            text: "Red means something needs fixing before you can simulate. This one's empty: type how many customers come in per hour (this sample uses 25).",
         },
         "arrivals.burst_level": {
             kind: "amber",

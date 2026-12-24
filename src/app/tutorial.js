@@ -10,6 +10,7 @@ import Gradient from "../components/Gradient.js";
 import { Mark } from "../components/Logo.js";
 import OutlineButton from "../components/OutlineButton.js";
 import PrimaryButton from "../components/PrimaryButton.js";
+import ShiftDiagram, { DIAGRAM_H, DIAGRAM_W } from "../components/ShiftDiagram.js";
 import { FONTS } from "../components/theme.js";
 import { SAMPLE_PRACTICE, SAMPLE_SCHEMA, sample_name } from "../lib/sample_run.js";
 import { useDraftRun } from "../state/DraftRunContext.js";
@@ -22,7 +23,8 @@ import { useTheme, useThemedStyles } from "../components/ThemeContext.js";
  *   1. put the image in assets/tutorial/, e.g. assets/tutorial/check-details.png
  *   2. set image: require("../../assets/tutorial/check-details.png") on that slide
  *   3. set image_label to a short description for screen readers, e.g. "A review page with a starred field"
- * Slides with image: null keep their icon; mark: true shows the ShiftLime clock instead, at the same size.
+ * Slides with image: null keep their icon; mark: true shows the ShiftLime clock instead, at the same size, and
+ * diagram: true shows the animated diagram of a worker moving between steps (components/ShiftDiagram.js).
  */
 const SLIDES = [
     {
@@ -31,7 +33,15 @@ const SLIDES = [
         mark: true,
         icon: "people-outline",
         title: "Welcome to ShiftLime",
-        text: "Plan your queue before the rush. Describe how people move through your site, and ShiftLime tests every way to split your workers.",
+        text: "Tell ShiftLime the path a customer takes through your site. It rearranges your workers to find the setup with the shortest lines.",
+    },
+    {
+        image: null,
+        image_label: "Three steps in a row, Intake, Groceries and Checkout, each with its workers and its line. One worker moves from Checkout to Intake, and Intake's long line shrinks",
+        diagram: true,
+        icon: "swap-horizontal-outline",
+        title: "Test every arrangement",
+        text: "ShiftLime simulates a busy day for every way to place your workers along that path.",
     },
     {
         image: require("../../assets/tutorial/questions_rounded.png"),
@@ -46,6 +56,13 @@ const SLIDES = [
         icon: "checkmark-done-outline",
         title: "Check the details",
         text: "Go through a few short pages. Anything marked ★ in amber was a guess, so give it a look. Red means something still needs fixing.",
+    },
+    {
+        image: require("../../assets/tutorial/flow_rounded.png"),
+        image_label: "The flow editor's map: Entrance, then Intake, then Groceries, where some customers go on to Clothing before all of them meet at Checkout",
+        icon: "git-network-outline",
+        title: "Map your flow",
+        text: "See your steps as a map. Draw a line wherever customers split off, and set how many go each way.",
     },
     {
         image: require("../../assets/tutorial/results_rounded.png"),
@@ -68,7 +85,7 @@ const SLIDES = [
 // network from the computer; in a built app they're on the phone already. A failure just means they load when shown.
 Asset.loadAsync(SLIDES.map((slide) => slide.image).filter(Boolean)).catch(() => {});
 
-// the screenshots' rounded corners, as a share of their width (all three are cut at about 92 px of ~1340)
+// the screenshots' rounded corners, as a share of their width (all four are cut at about 92 px of ~1340)
 const PICTURE_CORNER = 0.069;
 
 /**
@@ -98,6 +115,27 @@ function SlidePicture({ source })
                     {/* keeps Android's soft fade-in; the pictures are loaded ahead of time (see Asset.loadAsync above),
                         so the fade starts straight away instead of after a blank pause */}
                     <Image source={source} style={styles.picture} resizeMode="contain" />
+                </View>
+            ) : null}
+        </View>
+    );
+}
+
+/**
+ * The animated diagram (components/ShiftDiagram.js) in the same space a picture gets, scaled to fit it (up to a
+ * little larger than drawn, on big phones). active: whether its slide is the one showing.
+ */
+function SlideDiagram({ active })
+{
+    const styles = useThemedStyles(make_styles);
+    const [area, set_area] = useState(null);
+    const scale = area === null ? 0 : Math.min(1.25, area.width / DIAGRAM_W, area.height / DIAGRAM_H);
+
+    return (
+        <View style={styles.picture_area} onLayout={(e) => set_area(e.nativeEvent.layout)}>
+            {area !== null ? (
+                <View style={{ transform: [{ scale: scale }] }}>
+                    <ShiftDiagram active={active} />
                 </View>
             ) : null}
         </View>
@@ -173,14 +211,18 @@ export default function TutorialScreen()
                 initialNumToRender={SLIDES.length}
                 windowSize={SLIDES.length * 2 + 1}
                 removeClippedSubviews={false}
-                renderItem={({ item }) => (
+                // so the diagram's slide hears when it becomes the one showing
+                extraData={index}
+                renderItem={({ item, index: i }) => (
                     <View
                         style={[styles.slide, { width: width }]}
                         accessible
-                        accessibilityLabel={`${item.title}. ${item.text}${item.image && item.image_label ? ` Picture: ${item.image_label}.` : ""}`}
+                        accessibilityLabel={`${item.title}. ${item.text}${(item.image || item.diagram) && item.image_label ? ` Picture: ${item.image_label}.` : ""}`}
                     >
                         {item.image ? (
                             <SlidePicture source={item.image} />
+                        ) : item.diagram ? (
+                            <SlideDiagram active={i === index} />
                         ) : item.mark ? (
                             <Mark size={150} />
                         ) : (

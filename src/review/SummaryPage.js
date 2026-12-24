@@ -3,7 +3,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import { format_time } from "../components/TimeInput.js";
 import FlowPreview from "../flow/FlowPreview.js";
-import { check_overload } from "../lib/form_checks.js";
+import { check_overload, single_arrangement } from "../lib/form_checks.js";
 import { total_workers } from "../lib/form_to_schema.js";
 import { FONTS, RADIUS } from "../components/theme.js";
 import { useTheme, useThemedStyles } from "../components/ThemeContext.js";
@@ -13,6 +13,12 @@ function about(rate)
 {
     return rate < 1 ? "fewer than 1" : `about ${Math.round(rate)}`;
 }
+
+// the note when there's only one way to place the workers (see single_arrangement)
+const SINGLE_TEXT = {
+    one_station: "All your workers are at one station, so the results will show your current setup.",
+    one_each: "Each station has 1 worker, so the results will show your current setup. Add a worker anywhere to compare arrangements.",
+};
 
 // blank fields show as a dash; they're also flagged on their own pages
 const or_dash = (v) => v === null || v === undefined || v === "" || Number.isNaN(v) ? "–" : v;
@@ -35,7 +41,7 @@ function Fact({ icon, text })
 /**
  * The run at a glance before simulating: hours, arrivals, and the stations and routes.
  * The Start simulation button is in review.js's bottom bar.
- * The saved-run screen reuses this with saved = true, which leaves out the warning about the simulation to come.
+ * The saved-run screen reuses this with saved = true, which leaves out the warning and note about the simulation to come.
  */
 export default function SummaryPage({ draft, errors, saved = false })
 {
@@ -45,6 +51,7 @@ export default function SummaryPage({ draft, errors, saved = false })
     const problem_count = Object.keys(errors).length;
     const total = total_workers(draft.form);
     const overload = saved ? null : check_overload(draft.form);
+    const single = saved ? null : single_arrangement(draft.form);
 
     return (
         <>
@@ -60,11 +67,21 @@ export default function SummaryPage({ draft, errors, saved = false })
                 )}
             </View>
 
+            {single ? (
+                <View style={styles.note} accessible accessibilityLiveRegion="polite">
+                    <Ionicons name="information-circle-outline" size={22} color={COLORS.accent_deep} />
+                    <View style={styles.note_body}>
+                        <Text style={styles.note_title}>Only one arrangement to test</Text>
+                        <Text style={styles.note_text}>{SINGLE_TEXT[single]}</Text>
+                    </View>
+                </View>
+            ) : null}
+
             {overload ? (
                 <View style={styles.warning} accessible accessibilityLiveRegion="polite">
                     <Text style={styles.warning_title}>Your stations may not keep up</Text>
                     <Text style={styles.warning_text}>
-                        {`About ${Math.round(overload.arrivals)} people arrive per hour, but even with your workers split as well as possible, the stations can serve ${about(overload.capacity)} per hour. Waits will keep growing through the day.`}
+                        {`About ${Math.round(overload.arrivals)} customers arrive per hour, but even with your workers split as well as possible, the stations can serve ${about(overload.capacity)} per hour. Waits will keep growing through the day.`}
                     </Text>
                     {/* overloaded runs took about 3x as long in testing (long queues mean many more events to simulate) */}
                     <View style={styles.warning_time}>
@@ -76,7 +93,7 @@ export default function SummaryPage({ draft, errors, saved = false })
                 </View>
             ) : null}
 
-            <Text style={styles.heading}>The paths people take</Text>
+            <Text style={styles.heading}>The paths customers take</Text>
             <FlowPreview form={draft.form} errors={errors} starred={draft.starred ?? {}} />
 
             {problem_count > 0 ? (
@@ -98,6 +115,14 @@ const make_styles = ({ COLORS, EYEBROW, CARD_SHADOW }) => StyleSheet.create({
     fact_icon: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.accent_tint },
     fact: { flex: 1, fontFamily: FONTS.semibold, fontSize: 16, lineHeight: 22, color: COLORS.text },
     heading: { ...EYEBROW, paddingHorizontal: 4, marginBottom: 10 },
+    // a calm glass card with a lime info icon: something to know, not a problem
+    note: {
+        flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 18, marginBottom: 22, borderRadius: RADIUS.card,
+        backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.glass_edge, ...CARD_SHADOW,
+    },
+    note_body: { flex: 1, gap: 4 },
+    note_title: { fontSize: 17, fontFamily: FONTS.bold, color: COLORS.text },
+    note_text: { fontFamily: FONTS.regular, fontSize: 16, lineHeight: 22, color: COLORS.text_secondary },
     warning: { padding: 18, gap: 6, marginBottom: 22, borderRadius: RADIUS.card, borderWidth: 1.5, borderColor: COLORS.starred, backgroundColor: COLORS.starred_light },
     warning_title: { fontSize: 17, fontFamily: FONTS.bold, color: COLORS.warning_text },
     warning_text: { fontFamily: FONTS.regular, fontSize: 16, lineHeight: 22, color: COLORS.text },

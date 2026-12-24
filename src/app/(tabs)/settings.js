@@ -187,7 +187,7 @@ export default function SettingsScreen()
                     {/* the full-color logo (its on-dark version in dark mode) */}
                     <Logo height={44} style={styles.about_logo} />
                     <Text style={styles.about}>
-                        ShiftLime is a queue planner for food banks, pantries and clinics. Describe how people move through your site, and it tests every way to split your workers to show which works better.
+                        ShiftLime is a queue planner for food banks, pantries and clinics. Describe how customers move through your site, and it tests every way to split your workers to show which works better.
                     </Text>
                     <Text style={styles.about}>Built for the Congressional App Challenge.</Text>
                     <View style={styles.divider} />

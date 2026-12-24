@@ -43,12 +43,12 @@ export default function DayPage({ draft, errors, edit_field })
             {/* the hours above, the arrivals below */}
             <View style={styles.divider} />
 
-            <StarredField label={pro ? "Arrival pattern" : "How do people arrive?"} {...status("arrivals.type")}>
-                <LevelPicker label="How people arrive" options={pro ? PRO_TYPE_OPTIONS : TYPE_OPTIONS} value={a.type} on_change={(v) => edit_field("arrivals.type", v)} has_error={!!errors["arrivals.type"]} />
+            <StarredField label={pro ? "Arrival pattern" : "How do customers arrive?"} {...status("arrivals.type")}>
+                <LevelPicker label="How customers arrive" options={pro ? PRO_TYPE_OPTIONS : TYPE_OPTIONS} value={a.type} on_change={(v) => edit_field("arrivals.type", v)} has_error={!!errors["arrivals.type"]} />
             </StarredField>
 
-            <StarredField label={pro ? "Average arrivals per hour" : "About how many people come in per hour?"} {...status("arrivals.per_hour")}>
-                <NumberInput label="People per hour" suffix={pro ? null : "per hour"} value={a.per_hour} on_change={(v) => edit_field("arrivals.per_hour", v)} has_error={!!errors["arrivals.per_hour"]} />
+            <StarredField label={pro ? "Average arrivals per hour" : "About how many customers come in per hour?"} {...status("arrivals.per_hour")}>
+                <NumberInput label="Customers per hour" suffix={pro ? null : "per hour"} value={a.per_hour} on_change={(v) => edit_field("arrivals.per_hour", v)} has_error={!!errors["arrivals.per_hour"]} />
             </StarredField>
 
             {a.type === "bursty" ? (

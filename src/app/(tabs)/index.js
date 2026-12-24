@@ -108,7 +108,7 @@ export default function HomeScreen()
                     </View>
                     <Text style={styles.empty_eyebrow}>Welcome</Text>
                     <Text style={styles.empty_title}>No runs yet</Text>
-                    <Text style={styles.empty_text}>Tap New to describe your site and find the best way to split your workers.</Text>
+                    <Text style={styles.empty_text}>Tap New to describe your site and find where each worker should be.</Text>
                 </View>
             ) : (
                 <>

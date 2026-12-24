@@ -9,10 +9,13 @@
 // ai_extraction.js); apps without it always get a straight line
 export const AI_VERSION = 2;
 
+// text is the wording the AI server puts in its prompt, frozen so older apps' requests keep getting the same answers
+// (tests/ai_extraction.test.mjs checks it). shown is the wording on the questions screen, which can change freely:
+// it says "customers" and "workers" where text says "people".
 export const QUESTIONS = [
-    { key: "steps", text: "What are the steps someone goes through, in order?" },
-    { key: "workers", text: "How many people work at each step?" },
+    { key: "steps", text: "What are the steps someone goes through, in order?", shown: "What are the steps a customer goes through, in order?" },
+    { key: "workers", text: "How many people work at each step?", shown: "How many workers are at each step?" },
     { key: "times", text: "About how long does each step take, and does it vary a lot or stay pretty consistent?" },
-    { key: "arrivals", text: "About how many people come in per hour, and is there a busier time of day? If so, how much busier?" },
+    { key: "arrivals", text: "About how many people come in per hour, and is there a busier time of day? If so, how much busier?", shown: "About how many customers come in per hour, and is there a busier time of day? If so, how much busier?" },
     { key: "hours", text: "When do you open and close?" },
 ];

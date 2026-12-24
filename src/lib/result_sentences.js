@@ -47,7 +47,7 @@ export function measures(metrics)
     const balance = format_balance(metrics["balance"]);
     return {
         "mean_wait": { label: "Average wait", value: mean, line: `Average wait: ${mean}` },
-        "p90_wait": { label: "9 in 10 people wait less than", value: p90, line: `9 in 10 people wait less than ${p90}` },
+        "p90_wait": { label: "9 in 10 customers wait less than", value: p90, line: `9 in 10 customers wait less than ${p90}` },
         "balance": { label: "Workload difference", value: balance, line: `Workload difference: ${balance}` },
     };
 }
@@ -77,7 +77,7 @@ export function scenario_sentence(key, scenario, current)
     const same_split = key !== "current" && scenario["workers"].every((w, i) => w === current["workers"][i]);
 
     if (key === "current")
-        return `With your current setup, people wait about ${format_minutes(m["mean_wait"])} on average, and 1 in 10 wait longer than ${format_minutes(m["p90_wait"])}.`;
+        return `With your current setup, customers wait about ${format_minutes(m["mean_wait"])} on average, and 1 in 10 wait longer than ${format_minutes(m["p90_wait"])}.`;
 
     if (key === "mean_wait")
     {
@@ -90,7 +90,7 @@ export function scenario_sentence(key, scenario, current)
     {
         if (same_split)
             return "Your current setup already keeps the longest waits as short as anything we found.";
-        return `Moving workers as shown means 9 in 10 people wait less than ${format_minutes(m["p90_wait"])}, instead of ${format_minutes(c["p90_wait"])}.`;
+        return `Moving workers as shown means 9 in 10 customers wait less than ${format_minutes(m["p90_wait"])}, instead of ${format_minutes(c["p90_wait"])}.`;
     }
 
     if (same_split)

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import convert_check_schema from "../src/convert_check_schema.js";
-import { check_form, check_overload } from "../src/lib/form_checks.js";
+import { check_form, check_overload, single_arrangement } from "../src/lib/form_checks.js";
 import { blank_form, form_to_schema, schema_to_form, total_workers, VARIANCE_RATIOS } from "../src/lib/form_to_schema.js";
 import run_optimizer from "../src/optimization.js";
 import { day_text, simulate_day } from "./helpers/linear_baseline.mjs";
@@ -238,6 +238,49 @@ test("route problems show up in check_form", () =>
     const errors = check_form(form, "pro");
     assert.equal(errors["flow.s1.sum"], "Routes add up to 93.3%, not 100%");
     assert.equal(errors["routes.s3.exit"], "Enter a percentage.");
+});
+
+// --- only one arrangement ------------------------------------------------------------------------------------------
+
+test("the one-arrangement note shows only when there's a single way to place the workers", () =>
+{
+    const { form } = schema_to_form(read_json("../src/lib/sample_schema.json"));
+    const staffed = () => Object.values(form.stations).filter((s) => !s.customer_led);
+    // the sample: 1, 2, 1, 2 workers
+    assert.equal(single_arrangement(form), null);
+    for (const s of staffed())
+        s.workers = 1;
+    assert.equal(single_arrangement(form), "one_each");
+    // a blank or broken count says nothing yet
+    staffed()[0].workers = null;
+    assert.equal(single_arrangement(form), null);
+    staffed()[0].workers = 0;
+    assert.equal(single_arrangement(form), null);
+    // every station but one customer-led: one station holds everyone, however many
+    staffed()[0].workers = 3;
+    for (const s of staffed().slice(1))
+        s.customer_led = true;
+    assert.equal(single_arrangement(form), "one_station");
+    staffed()[0].workers = 0;
+    assert.equal(single_arrangement(form), null);
+    staffed()[0].workers = 3;
+    // nobody staffed at all
+    staffed()[0].customer_led = true;
+    assert.equal(single_arrangement(form), null);
+});
+
+test("with 1 worker at each station, the optimizer really has nothing else to try", () =>
+{
+    const { form } = schema_to_form(read_json("../src/lib/sample_schema.json"));
+    for (const s of Object.values(form.stations))
+        s.workers = 1;
+    assert.equal(single_arrangement(form), "one_each");
+    const output = run_optimizer(convert_check_schema(form_to_schema(form, "simple")));
+    for (const goal of ["mean_wait", "p90_wait", "balance"])
+        assert.deepEqual(output[goal]["workers"], output["current"]["workers"], goal);
+    // and one more worker opens up other arrangements
+    form.stations[Object.keys(form.stations)[0]].workers = 2;
+    assert.equal(single_arrangement(form), null);
 });
 
 // --- the overload warning ------------------------------------------------------------------------------------------
