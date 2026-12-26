@@ -1,11 +1,15 @@
 import { StyleSheet, Text, View } from "react-native";
 
+import InfoBubble from "../components/InfoBubble.js";
 import OutlineButton from "../components/OutlineButton.js";
 import { scenario_rows } from "../lib/result_rows.js";
 import { BALANCE_EXPLAINED, compared_with_current, measures, scenario_sentence, TITLES } from "../lib/result_sentences.js";
 import StationRows from "./StationRows.js";
 import { CENTERED_TEXT, FONTS, RADIUS } from "../components/theme.js";
 import { useThemedStyles } from "../components/ThemeContext.js";
+
+// the "i" next to Workload difference, wherever it's shown
+const balance_info = <InfoBubble text={BALANCE_EXPLAINED} label="What workload difference means" />;
 
 /**
  * One results page: the current setup, or the setup that does best on one measure.
@@ -33,8 +37,11 @@ export default function ScenarioPage({ scenario_key, output, form, pro, on_map }
         <>
             <Text style={styles.title}>{TITLES[scenario_key]}</Text>
 
-            <View style={styles.headline} accessible>
-                <Text style={styles.headline_label}>{all[headline_key].label}</Text>
+            <View style={styles.headline} accessible={headline_key !== "balance"}>
+                <View style={styles.label_row}>
+                    <Text style={styles.headline_label}>{all[headline_key].label}</Text>
+                    {headline_key === "balance" ? balance_info : null}
+                </View>
                 <Text style={styles.headline_value}>{all[headline_key].value}</Text>
                 {scenario_key !== "current" ? (
                     <Text style={styles.compared}>
@@ -47,13 +54,15 @@ export default function ScenarioPage({ scenario_key, output, form, pro, on_map }
 
             <View style={styles.others}>
                 {others.map((k, i) => (
-                    <View key={k} style={[styles.other, i > 0 && styles.other_divided]} accessible>
-                        <Text style={styles.other_label}>{all[k].label}</Text>
-                        <Text style={styles.other_value}>{all[k].value}</Text>
+                    <View key={k} style={[styles.other, i > 0 && styles.other_divided]}>
+                        <View style={styles.other_left}>
+                            <Text style={styles.other_label} accessibilityLabel={`${all[k].label}: ${all[k].value}`}>{all[k].label}</Text>
+                            {k === "balance" ? balance_info : null}
+                        </View>
+                        <Text style={styles.other_value} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>{all[k].value}</Text>
                     </View>
                 ))}
             </View>
-            <Text style={styles.note}>{BALANCE_EXPLAINED}</Text>
 
             <Text style={styles.heading}>{scenario_key === "current" ? "How your workers are split now" : "How to split your workers"}</Text>
             <StationRows rows={rows} pro={pro} />
@@ -80,14 +89,15 @@ const make_styles = ({ COLORS, EYEBROW, CARD_SHADOW }) => StyleSheet.create({
     sentence: { fontFamily: FONTS.regular, fontSize: 17, lineHeight: 25, color: COLORS.text, marginBottom: 18 },
     // the other two measures, on one glass card
     others: {
-        paddingHorizontal: 18, paddingVertical: 4, borderRadius: RADIUS.card,
+        paddingHorizontal: 18, paddingVertical: 4, marginBottom: 24, borderRadius: RADIUS.card,
         backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.glass_edge, ...CARD_SHADOW,
     },
-    other: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12, paddingVertical: 12 },
+    other: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingVertical: 12 },
     other_divided: { borderTopWidth: 1, borderTopColor: COLORS.divider },
+    other_left: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
     other_label: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.text_secondary, flexShrink: 1 },
     other_value: { fontSize: 18, fontFamily: FONTS.bold, color: COLORS.text },
-    note: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.text_faint, marginTop: 10, marginBottom: 24, paddingHorizontal: 4 },
+    label_row: { flexDirection: "row", alignItems: "center", gap: 6 },
     heading: { ...EYEBROW, marginBottom: 4, paddingHorizontal: 4 },
     map_button: { marginTop: 8, alignSelf: "center" },
 });

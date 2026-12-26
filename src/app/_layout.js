@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { preload_map_fonts } from "../flow/map_fonts.js";
 import { DraftRunProvider } from "../state/DraftRunContext.js";
 import { SettingsProvider, useSettings } from "../state/SettingsContext.js";
+import { InfoBubbleHost } from "../components/InfoBubble.js";
 import { ThemeProvider, useTheme } from "../components/ThemeContext.js";
 
 // keep the splash screen up until the fonts are in, so text never flashes in the phone's own font first
@@ -102,7 +103,10 @@ export default function RootLayout()
             <SettingsProvider>
                 <ThemeProvider>
                     <DraftRunProvider>
-                        <AppStack />
+                        {/* info bubbles (components/InfoBubble.js) are drawn over every screen from here */}
+                        <InfoBubbleHost>
+                            <AppStack />
+                        </InfoBubbleHost>
                     </DraftRunProvider>
                 </ThemeProvider>
             </SettingsProvider>
