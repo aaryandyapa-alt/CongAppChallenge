@@ -2,13 +2,13 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { VARIANCE_OPTIONS } from "../components/LevelPicker.js";
 import { busy_text, change_text, share_text, worker_text } from "../lib/result_rows.js";
-import { FONTS, RADIUS } from "../components/theme.js";
+import { CENTERED_TEXT, FONTS, RADIUS } from "../components/theme.js";
 import { useThemedStyles } from "../components/ThemeContext.js";
 
 /**
  * A setup's stations as a list, in the order people meet them (lib/result_rows.js scenario_rows): each one's workers
- * (with the change from now), minutes and how much they vary, how busy it was, and, in a flow that branches, how
- * many people come to it. Stations whose workers changed get a soft lime tint so they stand out. The map of the same
+ * (large on the right, with the change from now), minutes and how much they vary, how busy it was, and, in a flow
+ * that branches, how many customers come to it. Stations whose workers changed get a soft lime tint so they stand out. The map of the same
  * setup is a button away (ScenarioPage). It doesn't scroll by itself; put it inside the page's ScrollView.
  *
  * @param {object[]} rows - From scenario_rows.
@@ -31,14 +31,24 @@ export default function StationRows({ rows, pro })
                         accessible
                         accessibilityLabel={[`${r.name}: ${worker_text(r.workers)}${change_text(r.change, true)}`, `${r.minutes} minutes`, variance, busy, share].filter(Boolean).join(", ")}
                     >
-                        <Text style={styles.name}>{r.name}</Text>
-                        <Text style={styles.detail}>
-                            {worker_text(r.workers)}
-                            {r.change ? <Text style={styles.change}>{change_text(r.change, false)}</Text> : null}
-                            {"  ·  "}{r.minutes} mins  ·  {variance}
-                        </Text>
-                        {busy ? <Text style={styles.detail}>{busy}</Text> : null}
-                        {share ? <Text style={styles.detail}>{share}</Text> : null}
+                        <View style={styles.info}>
+                            <Text style={styles.name}>{r.name}</Text>
+                            <Text style={styles.detail}>{r.minutes} mins  ·  {variance}</Text>
+                            {busy ? <Text style={styles.detail}>{busy}</Text> : null}
+                            {share ? <Text style={styles.detail}>{share}</Text> : null}
+                        </View>
+                        {/* the workers are the point of the results, so they get the big number */}
+                        <View style={styles.count}>
+                            {r.workers > 0 ? (
+                                <>
+                                    <Text style={styles.count_value}>{r.workers}</Text>
+                                    <Text style={styles.count_label}>{r.workers === 1 ? "worker" : "workers"}</Text>
+                                </>
+                            ) : (
+                                <Text style={styles.count_led}>{worker_text(0)}</Text>
+                            )}
+                            {r.change ? <Text style={styles.change}>{`${r.change > 0 ? "+" : "−"}${Math.abs(r.change)}`}</Text> : null}
+                        </View>
                     </View>
                 );
             })}
@@ -64,13 +74,22 @@ const make_styles = ({ COLORS, CARD_SHADOW }) => StyleSheet.create({
     list: { paddingVertical: 8, gap: 10 },
     // glass cards
     row: {
-        paddingHorizontal: 18, paddingVertical: 16, gap: 6, borderRadius: RADIUS.card,
+        flexDirection: "row", alignItems: "center", gap: 14, paddingLeft: 18, paddingRight: 16, paddingVertical: 16, borderRadius: RADIUS.card,
         backgroundColor: COLORS.surface, borderWidth: 1.5, borderColor: COLORS.glass_edge, ...CARD_SHADOW,
     },
     // stations whose workers changed get a soft lime tint and a lime edge so they stand out
     row_changed: { backgroundColor: COLORS.accent_light, borderColor: COLORS.accent },
+    info: { flex: 1, gap: 6 },
     name: { fontSize: 17, fontFamily: FONTS.bold, color: COLORS.text },
     detail: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.text_secondary },
-    // charcoal, not green: green text is too faint on the changed row's green tint (4.3:1)
-    change: { fontFamily: FONTS.bold, color: COLORS.text },
+    // the worker count, large on the right like a scoreboard
+    count: { alignItems: "center", minWidth: 64, maxWidth: 104 },
+    count_value: { fontSize: 36, lineHeight: 40, fontFamily: FONTS.extrabold, color: COLORS.text, letterSpacing: -1 },
+    count_label: { fontSize: 13, fontFamily: FONTS.semibold, color: COLORS.text_secondary },
+    count_led: { fontSize: 14, fontFamily: FONTS.bold, color: COLORS.text, textAlign: "center" },
+    // "+1" as a solid lime chip: dark ink on lime reads in both themes, even on the changed row's tint
+    change: {
+        marginTop: 6, paddingHorizontal: 10, paddingVertical: 3, borderRadius: RADIUS.pill, overflow: "hidden",
+        fontSize: 13, fontFamily: FONTS.bold, color: COLORS.on_accent, backgroundColor: COLORS.accent, ...CENTERED_TEXT,
+    },
 });
